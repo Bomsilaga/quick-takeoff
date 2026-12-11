@@ -19,6 +19,7 @@ test('homepage renders the agreed scope',async ()=>{
   assert.match(body,/Australian Subbies/);
   assert.doesNotMatch(body,/no whole-building|full-building estimates|head-contractor tenders/i);
   assert.match(body,/Check quote request/);
+  assert.match(body,/The preview checks your plans and form details without saving them or sending an enquiry/);
   assert.doesNotMatch(body,/\[(?:PHONE|ABN|EMAIL)\]|\(planned\)/i);
 });
 
@@ -28,6 +29,7 @@ test('valid sample gets preview-only success without contact data',async ()=>{
   assert.equal(res.headers.get('cache-control'),'no-store');
   const body=await res.json();
   assert.deepEqual({ok:body.ok,mode:body.mode,submitted:body.submitted,count:body.filesValidated},{ok:true,mode:'preview',submitted:false,count:1});
+  assert.equal(body.retained,false);
   assert.doesNotMatch(JSON.stringify(body),/test@example.com|0400/);
 });
 

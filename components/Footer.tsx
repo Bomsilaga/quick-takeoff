@@ -15,6 +15,7 @@ export function Footer(){
         {site.abn && <p>ABN: {site.abn}</p>}
         {!hasContact && <p>Explore the quote form using a sample plan. Live enquiries aren’t open yet.</p>}
         <a className="footer-cta" href="#upload">Try the quote form <ArrowUpRight size={16}/></a>
+        <a href="#file-retention">File retention</a>
       </div>
     </div>
     <div className="footer-base"><span>© {new Date().getUTCFullYear()} Quick Takeoff.</span><span>Single-trade estimating · AUD ex GST</span></div>

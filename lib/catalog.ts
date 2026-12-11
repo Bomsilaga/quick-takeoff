@@ -1,3 +1,5 @@
+import { previewRetention } from "./retention";
+
 export const trades = [
   {id:"concrete", name:"Concreters", short:"Concrete", label:"CONCRETE & FORMWORK", summary:"Know what you’re pouring, forming and fixing before you price it.", units:"m² · m³ · lm · count", measures:["Slabs by thickness and finish; footings, piers and driveways","Formwork edges and steps, reinforcement mesh and bars where shown","Pump, excavation and spoil allowances flagged separately"], jobs:"House slabs, driveways, footings and trade tenders"},
   {id:"carpentry", name:"Carpenters", short:"Carpentry", label:"FRAMING & FIX-OUT", summary:"From the framing schedule to the last length of skirting.", units:"lm · m² · count", measures:["Framing and decking lengths, areas and sizes","Pergolas, fix-out, doors, skirting and architraves","Material waste and hardware assumptions called out"], jobs:"Decks, framed additions, pergolas and fit-outs"},
@@ -28,6 +30,6 @@ export const faqs = [
   {q:"Can you use my own labour and material rates?", a:"Yes. Send your rate card or supplier rates and we’ll use them in the editable pricing sheet. Where rates are missing, we’ll label any benchmark allowance so you can review it before sending the quote."},
   {q:"What if the architect issues revised drawings?", a:"Send the addendum and new drawing revision. We’ll identify what changed and update the affected quantities and pricing within the agreed revision allowance. We’ll confirm any extra charge before taking on a material scope change."},
   {q:"My tender is due tomorrow. Can you turn it around?", a:"A 24-hour rush is available for suitable jobs, subject to capacity and a complete drawing set. The rush fee is 50% on top of the agreed price. We confirm the deadline before work starts."},
-  {q:"Are my plans and rates kept confidential?", a:"This preview checks your form but doesn’t store drawings, notify anyone or create a quote request. Please use sample files only. Live uploads should only be switched on once private storage and a retention policy are configured."},
+  {q:"What happens to the plans and details I enter?", a:previewRetention.faq},
   {q:"How does the first-job offer work?", a:"The launch offer is 50% off your first eligible once-off takeoff, capped at A$250. It applies to the takeoff package, not rush fees or monthly plans. We’ll confirm the fee before you commit."},
 ] as const;

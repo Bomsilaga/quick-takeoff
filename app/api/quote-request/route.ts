@@ -1,4 +1,5 @@
 import { MAX_REQUEST_BYTES, validateIntake } from "@/lib/intake";
+import { previewRetention } from "@/lib/retention";
 
 export const runtime="nodejs";
 function json(payload:unknown,status:number){
@@ -33,7 +34,7 @@ export async function POST(request:Request){
     // TODO: Wire backend API before accepting real quotes. Use private storage,
     // spam protection, file scanning, a request record, and an email notification.
     // Never echo file bytes or contact data. The preview deliberately saves nothing.
-    return json({ok:true,mode:"preview",submitted:false,filesValidated:count,message:"Preview check passed. No enquiry was sent and your plans were not saved."},200);
+    return json({ok:true,mode:"preview",submitted:false,retained:false,filesValidated:count,message:previewRetention.confirmation},200);
   }catch{
     return json({ok:false,message:"The form could not be read. Check the files and try again."},400);
   }

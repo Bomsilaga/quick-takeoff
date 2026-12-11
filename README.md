@@ -37,6 +37,7 @@ For repeatable dependency installs use **npm ci**, which uses the included lockf
     ├── lib/
     │   ├── catalog.ts
     │   ├── intake.ts
+    │   ├── retention.ts
     │   └── site.ts
     ├── tests/
     │   └── intake.test.mjs
@@ -56,6 +57,7 @@ Next.js generates its own next-env.d.ts declaration file on first run or build.
 - The SVG drawing is original, built into the site and explicitly illustrative. Four selectable layers and a slab revision example show the difference between a quantity and the change to a quote. It is not a structural design or rates guide.
 - Pricing toggles between once-off packages and retainers. Buttons carry the package choice into the form.
 - The form accepts up to three PDF, PNG or JPEG plans with a combined 3 MB limit. It validates contact details, trade, package, turnaround, total size and basic file signatures in the API. A successful response explicitly says that no enquiry was sent. It does not retain files or send an email, and it returns no contact data.
+- The preview file-retention notice is linked from the footer and shown before upload. Files and form details exist only in request memory for validation; it doesn’t write to storage, send notifications or create a lead. The success response returns retained: false.
 - The site uses no analytics, tracking or payment scripts. Indexing is disabled by default.
 
 ## Business details and preview on Vercel

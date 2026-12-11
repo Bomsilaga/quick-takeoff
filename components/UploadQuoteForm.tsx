@@ -4,6 +4,7 @@ import { ArrowUpRight, CheckCircle2, FileText, LockKeyhole, MessageCircle, Uploa
 import { tradeOptions } from "@/lib/catalog";
 import { fileError, intakeOptions } from "@/lib/intake";
 import { site } from "@/lib/site";
+import { previewRetention } from "@/lib/retention";
 import type { PackageType } from "./PricingSection";
 
 type Props={
@@ -60,7 +61,7 @@ export function UploadQuoteForm({trade,jobSize,packageType,tier,onTrade,onJobSiz
       <p className="eyebrow section-kicker"><span>05</span> Start a trade quote</p>
       <h2>Send plans.<br/>Get moving.</h2>
       <p>Tell us what you’re pricing and when it needs to go out. We’ll confirm the scope, turnaround and a fixed fee before we start.</p>
-      <div className="upload-aside"><LockKeyhole size={21}/><div><strong>Preview only</strong><span>Use a sample drawing. This form validates your inputs but doesn’t keep your plans or send an enquiry.</span></div></div>
+      <div className="upload-aside" id="file-retention"><LockKeyhole size={21}/><div><strong>{previewRetention.heading} · preview</strong><span>{previewRetention.notice}</span></div></div>
       {site.whatsapp?<a href={site.whatsapp} className="inline-link"><MessageCircle size={17}/> Prefer WhatsApp? Message us <ArrowUpRight size={16}/></a>:null}
     </aside>
     <form className="quote-form" onSubmit={submit} encType="multipart/form-data">
