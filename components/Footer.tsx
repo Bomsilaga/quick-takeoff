@@ -12,12 +12,12 @@ export function Footer(){
         {site.phone && <a href={"tel:"+site.phone.replace(/[ ()-]/g,"")}>{site.phone}</a>}
         {site.whatsapp && <a href={site.whatsapp}>WhatsApp Quick Takeoff</a>}
         {site.email && <a href={"mailto:"+site.email}>{site.email}</a>}
-        {site.abn && <p>ABN: {site.abn}</p>}
+        <p className="abn">{site.abnLabel}</p>
         {!hasContact && <p>Explore the quote form using a sample plan. Live enquiries aren’t open yet.</p>}
         <a className="footer-cta" href="#upload">Try the quote form <ArrowUpRight size={16}/></a>
         <a href="#file-retention">File retention</a>
       </div>
     </div>
-    <div className="footer-base"><span>© {new Date().getUTCFullYear()} Quick Takeoff.</span><span>Single-trade estimating · AUD ex GST</span></div>
+    <div className="footer-base"><span>© {new Date().getUTCFullYear()} {site.name} · <span className="abn">{site.abnLabel}</span></span><span>Single-trade estimating · AUD ex GST</span></div>
   </div></footer>;
 }

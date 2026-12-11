@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowDownRight, Check, Clock3, ShieldCheck, Tag, Zap } from "lucide-react";
 import { packages, retainers } from "@/lib/catalog";
+import { site } from "@/lib/site";
 
 export type PackageType="once-off"|"retainer";
 export function PricingSection({onSelect}:{onSelect:(type:PackageType,size:string,tier:string)=>void}){
@@ -16,7 +17,7 @@ export function PricingSection({onSelect}:{onSelect:(type:PackageType,size:strin
         <button type="button" aria-pressed={monthly} onClick={()=>setPlan("retainer")}>Monthly retainers</button>
       </div>
     </div>
-    <p className="tax-note">All prices in AUD, excluding GST. We confirm your scope, fee and turnaround before work starts.</p>
+    <p className="tax-note">All prices in AUD, excluding GST, from {site.name} (<span className="abn">{site.abnLabel}</span>). We confirm your scope, fee and turnaround before work starts.</p>
     <div className="price-grid" aria-live="polite">
       {offers.map((p,i)=>{
         const featured="featured" in p && p.featured;
