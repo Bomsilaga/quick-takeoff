@@ -15,7 +15,10 @@ test('homepage renders the agreed scope',async ()=>{
   const res=await fetch(base+'/');
   assert.equal(res.status,200);
   const body=await res.text();
-  assert.match(body,/Stop quoting/);
+  assert.match(body,/You build it/);
+  assert.match(body,/We measure it/);
+  assert.match(body,/quick-takeoff-mark\.svg/);
+  assert.match(body,/slab-takeoff-isometric\.svg/);
   assert.match(body,/Australian Subbies/);
   assert.doesNotMatch(body,/no whole-building|full-building estimates|head-contractor tenders/i);
   assert.match(body,/Check quote request/);

@@ -1,15 +1,13 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { ArrowDownRight, Menu, Phone, X } from "lucide-react";
 import { nav, site } from "@/lib/site";
 
 export function Brand() {
   return <a className="brand" href="#top" aria-label="Quick Takeoff home">
-    <svg className="brand-icon" aria-hidden="true" viewBox="0 0 40 40">
-      <rect width="40" height="40" rx="8" fill="#f59e0b"/>
-      <path d="M10 10h17v17H10zM23 23l8 8M14 18l4 4 6-7" stroke="#0f172a" strokeWidth="2.7" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-    <span>Quick<span>Takeoff</span><small>TRADE ESTIMATING</small></span>
+    <Image className="brand-icon" src="/quick-takeoff-mark.svg" width={44} height={44} alt="" priority unoptimized/>
+    <span className="brand-name">Quick<span> Takeoff</span><small>TRADE ESTIMATING</small></span>
   </a>;
 }
 
