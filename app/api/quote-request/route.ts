@@ -27,7 +27,8 @@ export async function POST(request:Request){
         chunks.push(new Uint8Array(value));
       }
     }finally{stream.releaseLock();}
-    const form=await new Response(new Blob(chunks,{type})).formData();
+    // Blob MIME types are lower-cased; preserve the browser's case-sensitive boundary.
+    const form=await new Response(new Blob(chunks),{headers:{"Content-Type":type}}).formData();
     const {issues,count}=await validateIntake(form);
     if(Object.keys(issues).length)return json({ok:false,message:"Check the highlighted details and try again.",fields:issues},422);
 

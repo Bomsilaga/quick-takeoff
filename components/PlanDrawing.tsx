@@ -5,7 +5,7 @@ export function PlanDrawing({layer="slab",revision="A",light=false}:Props) {
   const id=useId().replace(/:/g,"");
   const rev=revision==="B";
   return <svg className={"plan-drawing" + (light?" plan-light":"")} viewBox="0 0 520 338" role="img" aria-labelledby={id+"-title"}>
-    <title id={id+"-title"}>{layer==="slab"?"Concrete slab":layer==="floor"?"Flooring":layer==="tile"?"Wet area tiling":"Painting walls"} illustrative trade markup, revision {revision}</title>
+    <title id={id+"-title"}>{(layer==="slab"?"Concrete slab":layer==="floor"?"Flooring":layer==="tile"?"Wet area tiling":"Painting walls") + ", illustrative trade markup, revision " + revision}</title>
     <defs>
       <pattern id={id+"-grid"} width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" className="drawing-grid" fill="none"/></pattern>
       <pattern id={id+"-hach"} width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v11" stroke="#f59e0b" strokeOpacity=".34" strokeWidth="2"/></pattern>
@@ -56,7 +56,7 @@ export function PlanDrawing({layer="slab",revision="A",light=false}:Props) {
       <text x="85" y="291">ILLUSTRATIVE ONLY · NOT FOR CONSTRUCTION</text>
       <path d="M461 89V54l-8 10m8-10 8 10" fill="none" stroke="currentColor"/>
       <text x="457" y="43">N</text>
-      <text x="421" y="279">QT-101</text><text x="421" y="291">REV {revision}</text>
+      <text x="421" y="279">QT-101</text><text x="421" y="291">{"REV " + revision}</text>
     </g>
     <path d="M29 308h449" className="drawing-ticks"/>
     <text x="31" y="325" className="drawing-caption" fontSize="8.5">QUICK TAKEOFF / ORIGINAL SAMPLE DRAWING</text>

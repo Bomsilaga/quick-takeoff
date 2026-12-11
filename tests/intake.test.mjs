@@ -36,6 +36,19 @@ test('valid sample gets preview-only success without contact data',async ()=>{
   assert.doesNotMatch(JSON.stringify(body),/test@example.com|0400/);
 });
 
+test('browser-style mixed-case multipart boundaries are preserved',async ()=>{
+  const boundary='----WebKitFormBoundaryQuickTakeoffFixture';
+  const prefix='--'+boundary+'\r\n';
+  const fields={name:'Test User',business:'Sample Concreting',phone:'0400000000',email:'test@example.com',trade:'tiling',jobSize:'unsure',packageType:'retainer',retainerTier:'starter',turnaround:'standard'};
+  const parts=Object.entries(fields).map(([k,v])=>prefix+'Content-Disposition: form-data; name="'+k+'"\r\n\r\n'+v+'\r\n');
+  parts.push(prefix+'Content-Disposition: form-data; name="plans"; filename="sample.pdf"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4\n%%EOF\r\n','--'+boundary+'--\r\n');
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'multipart/form-data; boundary='+boundary},body:parts.join('')});
+  assert.equal(res.status,200);
+  const body=await res.json();
+  assert.equal(body.retained,false);
+  assert.equal(body.submitted,false);
+});
+
 test('required fields and arbitrary trade selections are rejected',async ()=>{
   const form=sample();
   form.delete('business');
