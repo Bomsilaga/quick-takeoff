@@ -19,6 +19,7 @@ test('homepage renders the agreed scope',async ()=>{
   assert.match(body,/Australian Subbies/);
   assert.doesNotMatch(body,/no whole-building|full-building estimates|head-contractor tenders/i);
   assert.match(body,/Check quote request/);
+  assert.doesNotMatch(body,/\[(?:PHONE|ABN|EMAIL)\]|\(planned\)/i);
 });
 
 test('valid sample gets preview-only success without contact data',async ()=>{
