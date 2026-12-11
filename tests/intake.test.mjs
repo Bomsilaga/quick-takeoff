@@ -23,6 +23,7 @@ test('homepage renders the agreed scope',async ()=>{
   assert.doesNotMatch(body,/no whole-building|full-building estimates|head-contractor tenders/i);
   assert.match(body,/Check quote request/);
   assert.match(body,/The preview checks your plans and form details without saving them or sending an enquiry/);
+  assert.match(body,/ABN 47 828 511 857/);
   assert.doesNotMatch(body,/\[(?:PHONE|ABN|EMAIL)\]|\(planned\)/i);
 });
 

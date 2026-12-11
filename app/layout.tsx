@@ -13,6 +13,19 @@ export const metadata: Metadata = {
   robots: site.indexable ? {index:true,follow:true} : {index:false,follow:false},
   openGraph: {type:"website",locale:"en_AU",siteName:site.name,title:"Quick Takeoff | We measure your trade.",description,url:"/"},
 };
+const businessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: site.name,
+  url: site.origin,
+  taxID: site.abn,
+  areaServed: "AU",
+  address: {"@type": "PostalAddress", addressLocality: "Melbourne", addressCountry: "AU"},
+  description,
+};
 export default function RootLayout({children}: {children:ReactNode}) {
-  return <html lang="en-AU"><body>{children}</body></html>;
+  return <html lang="en-AU"><body>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(businessJsonLd).replace(/</g, "\\u003c")}}/>
+    {children}
+  </body></html>;
 }
