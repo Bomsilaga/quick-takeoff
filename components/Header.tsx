@@ -6,8 +6,9 @@ import { nav, site } from "@/lib/site";
 
 export function Brand() {
   return <a className="brand" href="#top" aria-label="Quick Takeoff home">
-    <Image className="brand-icon" src="/quick-takeoff-mark.svg" width={44} height={44} alt="" priority unoptimized/>
-    <span className="brand-name">Quick<span> Takeoff</span><small>TRADE ESTIMATING</small></span>
+    <span className="brand-crop" aria-hidden="true">
+      <Image className="approved-brand-art" src="/quick-takeoff-logo.png" width={1254} height={1254} alt="" sizes="(max-width: 660px) 150px, 190px" preload/>
+    </span>
   </a>;
 }
 

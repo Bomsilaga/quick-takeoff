@@ -52,10 +52,9 @@ svg{flex-shrink:0}
 .inline-link:hover{text-decoration:underline;text-underline-offset:4px}
 .header{position:sticky;top:0;z-index:30;background:#fffef9f5;backdrop-filter:blur(12px);border-bottom:1px solid #dde6d8}
 .header-inner{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:22px}
-.brand{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-family:var(--display);font-size:1.45rem;font-weight:700;letter-spacing:-.075em;line-height:1}
-.brand-icon{width:42px;height:42px}
-.brand-name>span{color:#42643d}
-.brand small{display:block;margin-top:5px;font-family:var(--mono);font-size:.54rem;letter-spacing:.17em;font-weight:700;color:#567063}
+.brand{display:inline-flex;align-items:center;flex-shrink:0;line-height:1}
+.brand-crop{display:block;position:relative;overflow:hidden;width:169px;aspect-ratio:1136 / 360;background:#fff}
+.approved-brand-art{position:absolute;display:block;max-width:none;width:110.3873%;height:auto;left:-5.4578%;top:-129.4444%}
 .main-nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,32px);font-size:.89rem;font-weight:700;color:#33483e}
 .main-nav a{min-height:43px;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .main-nav a:hover{color:#446329}
@@ -235,8 +234,9 @@ svg{flex-shrink:0}
 .faq-list details[open] summary svg{transform:rotate(45deg)}
 .faq-list details p{color:var(--muted);font-size:.92rem;margin:0 18px 15px 0}
 .footer{background:radial-gradient(ellipse at 5% 70%,#1b3b30,transparent 65%),#102820;color:#ddebe0;padding-top:61px}
-.footer .brand,.footer h2{color:#f5f7ef}
-.footer .brand small{color:#b8cfbe}.footer .brand-name>span{color:var(--amber)}
+.footer h2{color:#f5f7ef}
+.footer .brand{padding:8px 10px;border-radius:9px;background:white}
+.footer .brand-crop{width:175px}
 .footer-grid{display:grid;grid-template-columns:1.25fr .75fr 1fr;gap:18px;padding-bottom:29px}
 .footer-grid>div>p{font-size:.88rem;margin-top:12px;color:#bcd0c1}
 .footer-location,.footer-cta{display:inline-flex!important;align-items:center;gap:5px}
@@ -310,9 +310,8 @@ svg{flex-shrink:0}
   .header-actions{gap:6px}
   .header-cta{min-height:41px;padding:8px 9px;gap:5px;font-size:.77rem}
   .header-cta svg{width:13px}
-  .brand{font-size:1.19rem;gap:7px}
-  .brand-icon{height:33px;width:33px}
-  .brand small{font-size:.46rem}
+  .brand-crop{width:128px}
+  .footer .brand-crop{width:151px}
   .menu-button{height:39px;min-width:39px}
   .main-nav{right:16px}
   .desktop{display:none}
@@ -381,6 +380,7 @@ svg{flex-shrink:0}
   .wrap{width:calc(100% - 22px)}
   .header-inner{gap:4px}
   .header-cta{padding:8px 6px}
+  .brand-crop{width:111px}
   .form-grid{grid-template-columns:1fr}
   .footer-base{flex-wrap:wrap}
 }

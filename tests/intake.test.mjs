@@ -17,7 +17,8 @@ test('homepage renders the agreed scope',async ()=>{
   const body=await res.text();
   assert.match(body,/You build it/);
   assert.match(body,/We measure it/);
-  assert.match(body,/quick-takeoff-mark\.svg/);
+  assert.match(body,/quick-takeoff-logo\.png/);
+  assert.doesNotMatch(body,/quick-takeoff-mark\.svg/);
   assert.match(body,/slab-takeoff-isometric\.svg/);
   assert.match(body,/Australian Subbies/);
   assert.doesNotMatch(body,/no whole-building|full-building estimates|head-contractor tenders/i);
