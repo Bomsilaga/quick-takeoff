@@ -1,6 +1,6 @@
 # Quick Takeoff
 
-A mobile-first Next.js App Router project for a Melbourne-based Australian trade estimating and quantity takeoff service. The offer is one trade at a time, not whole-building or head-contractor estimates. No third-party paid service is needed to run the preview.
+A mobile-first Next.js App Router project for a Melbourne-based Australian trade estimating and quantity takeoff service. Quick Takeoff prepares trade-specific takeoffs and client-ready quotes. No third-party paid service is needed to run the preview.
 
 ## Run locally
 

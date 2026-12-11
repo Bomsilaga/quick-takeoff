@@ -7,10 +7,10 @@ export function Hero() {
     <section className="hero">
       <div className="wrap hero-grid">
         <div className="hero-content">
-          <p className="eyebrow hero-eyebrow"><span className="status-dot"/> Australian trade estimating <span className="eyebrow-divider"/> Trade-specific only</p>
+          <p className="eyebrow hero-eyebrow"><span className="status-dot"/> Australian trade estimating <span className="eyebrow-divider"/> For subcontractors</p>
           <h1>Stop quoting<br className="desktop"/> at <span>10pm.</span></h1>
           <p className="hero-lead">Clean markups and ready-to-send quotes in 48 hours.</p>
-          <p className="hero-description">Send us your plans. We’ll measure and price just your trade so you can check the numbers and get your quote out. No whole-building estimates.</p>
+          <p className="hero-description">Send us your plans. We’ll measure and price just your trade so you can check the numbers and get your quote out.</p>
           <div className="hero-actions">
             <a className="button primary" href="#upload">Upload your plans <ArrowDownRight size={20}/></a>
             <a className="button dark-outline" href="#pricing">See pricing <ArrowUpRight size={17}/></a>

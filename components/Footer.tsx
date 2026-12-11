@@ -5,7 +5,7 @@ import { nav, site } from "@/lib/site";
 export function Footer(){
   return <footer className="footer"><div className="wrap">
     <div className="footer-grid">
-      <div><Brand/><p>Trade takeoffs and quotes for subbies.<br/>No whole-building estimates.</p><span className="footer-location"><MapPin size={17}/> Melbourne · Australia-wide</span></div>
+      <div><Brand/><p>Trade takeoffs and client-ready quotes for Australian subbies.</p><span className="footer-location"><MapPin size={17}/> Melbourne · Australia-wide</span></div>
       <nav aria-label="Footer navigation"><h2>Explore</h2>{nav.map(([label,url])=><a href={url} key={url}>{label}</a>)}</nav>
       <div><h2>Get in touch</h2>
         {site.phone?<a href={"tel:"+site.phone.replace(/[ ()-]/g,"")}>{site.phone}</a>:<p>Phone / WhatsApp: [PHONE]</p>}

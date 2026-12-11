@@ -32,6 +32,6 @@ export function PricingSection({onSelect}:{onSelect:(type:PackageType,size:strin
       })}
     </div>
     <div className="price-extras"><div><Tag size={20}/><span><strong>First job: 50% off</strong><br/>On your first eligible once-off takeoff, up to A$250.</span></div><div><Zap size={20}/><span><strong>24-hour rush: +50%</strong><br/>Subject to capacity. Your own rate card setup is included.</span></div></div>
-    <div className="scope-note"><ShieldCheck size={22}/><p><strong>Trade-specific only.</strong> No whole-building or head-contractor tenders. Every job starts with an agreed trade scope.</p></div>
+    <div className="scope-note"><ShieldCheck size={22}/><p><strong>Clear scope from the start.</strong> We confirm what to measure, what to price and what needs clarification before we begin.</p></div>
   </div></section>;
 }

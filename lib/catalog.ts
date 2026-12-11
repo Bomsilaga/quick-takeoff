@@ -24,7 +24,7 @@ export const retainers = [
 ] as const;
 
 export const faqs = [
-  {q:"Why don’t you do full-building estimates?", a:"Quick Takeoff is for subcontractors pricing their own scope, not head contractors pricing the whole build. We focus on one trade at a time. Related finishes can be scoped together by agreement."},
+  {q:"What work can I send you?", a:"Send the current drawings and tell us what you’re pricing. We’ll agree the scope before work starts. Related finishing trades can be priced together by agreement."},
   {q:"Can you use my own labour and material rates?", a:"Yes. Send your rate card or supplier rates and we’ll use them in the editable pricing sheet. Where rates are missing, we’ll label any benchmark allowance so you can review it before sending the quote."},
   {q:"What if the architect issues revised drawings?", a:"Send the addendum and new drawing revision. We’ll identify what changed and update the affected quantities and pricing within the agreed revision allowance. We’ll confirm any extra charge before taking on a material scope change."},
   {q:"My tender is due tomorrow. Can you turn it around?", a:"A 24-hour rush is available for suitable jobs, subject to capacity and a complete drawing set. The rush fee is 50% on top of the agreed price. We confirm the deadline before work starts."},

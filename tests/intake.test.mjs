@@ -16,7 +16,8 @@ test('homepage renders the agreed scope',async ()=>{
   assert.equal(res.status,200);
   const body=await res.text();
   assert.match(body,/Stop quoting/);
-  assert.match(body,/whole-building/);
+  assert.match(body,/Australian Subbies/);
+  assert.doesNotMatch(body,/no whole-building|full-building estimates|head-contractor tenders/i);
   assert.match(body,/Check quote request/);
 });
 
