@@ -62,9 +62,9 @@ Next.js generates its own next-env.d.ts declaration file on first run or build.
 
 ## Business details and preview on Vercel
 
-Import this directory as a new Next.js project; the build command is **npm run build**. A protected preview is the appropriate first deployment. Use the deployment address first; connect quicktakeoff.com.au only once the business owns it. No real domain, ABN, private contact, email service or payment account was connected to this source.
+Import this directory as a new Next.js project; the build command is **npm run build**. A protected preview is the appropriate first deployment. Use the deployment address first; connect quicktakeoff.com.au only once the business owns it. The public ABN is published on the site as ABN 47 828 511 857. No real domain, private contact, email service or payment account is connected to this source.
 
-Copy .env.example to .env.local to configure phone, WhatsApp, email and the ABN. WhatsApp expects international digits, for example the Australian country prefix 61 without the plus sign or mobile leading zero. The number is public business information, not a secret. If no phone number has been provided, there is no clickable phone or WhatsApp link. Set the proposed email only after the mailbox exists.
+Copy .env.example to .env.local to configure phone, WhatsApp and email. The ABN defaults to 47 828 511 857 and can be overridden with eleven digits; spaces are optional. WhatsApp expects international digits, for example the Australian country prefix 61 without the plus sign or mobile leading zero. The number is public business information, not a secret. If no phone number has been provided, there is no clickable phone or WhatsApp link. Set the proposed email only after the mailbox exists.
 
 Edit the pricing, offer and trade copy in lib/catalog.ts and components/PricingSection.tsx. The first-offer cap from the earlier business brief is carried through as A$250. Confirm that cap, GST status, retainer inclusions, promised turnaround and all trading details before publishing. “Recommended” is an editorial label, not a claim about sales. Update the amber/slate palette and global styling in app/globals.css.
 

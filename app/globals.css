@@ -192,6 +192,7 @@ svg{flex-shrink:0}
 .upload-aside span{font-size:.83rem;margin-top:2px}
 .upload-aside svg{margin-top:2px}
 .upload-placeholder,.upload-intro .inline-link{display:inline-flex;gap:7px;align-items:center;margin-top:13px;color:#4e6959;font-size:.85rem}
+.upload-intro>p.business-id{margin-top:14px;max-width:none;font-size:.85rem;font-weight:650;color:#345144}
 .quote-form{background:white;border:1px solid #d6e2d4;border-radius:18px;padding:22px;box-shadow:0 16px 36px #1028200d}
 .form-title{display:flex;justify-content:space-between;align-items:start;gap:5px;margin-bottom:17px}
 .form-title h3{font-size:1.5rem;line-height:1.1;letter-spacing:-.035em;font-weight:800;margin-bottom:5px}
@@ -246,6 +247,7 @@ svg{flex-shrink:0}
 .footer-grid nav a,.footer-grid>div>a:not(.brand){display:block;font-size:.88rem;color:#c4d8ca;margin-bottom:4px}
 .footer-grid a:hover{text-underline-offset:4px;text-decoration:underline}
 .footer-grid .footer-cta{margin-top:10px;color:#dcf77d!important}
+.abn{white-space:nowrap}
 .footer-base{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #3d5c4a;padding:13px 0;font-size:.8rem;color:#aec7b6}
 .muted{color:#96b5a3}
 
