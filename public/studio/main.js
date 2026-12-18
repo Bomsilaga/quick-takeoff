@@ -13,7 +13,21 @@ function sync(){
 function quote(trade="",name=""){tradePick.value=trade;packagePick.value=name;sync();if(!dlg.open)dlg.showModal();}
 document.querySelectorAll("[data-quote]").forEach(el=>el.addEventListener("click",()=>quote("",el.dataset.package||"")));tradePick.addEventListener("change",sync);packagePick.addEventListener("change",sync);
 document.querySelector("#trade-grid").replaceChildren(...trades.map(([id,n,d])=>{const b=document.createElement("button");b.type="button";b.className="trade";b.innerHTML='<img width="640" height="400" loading="lazy" src="/studio/img/'+id+'.webp" alt=""><span><strong>'+n+'</strong><small>'+d+'</small></span>';b.addEventListener("click",()=>quote(n));return b;}));
-function pricing(mode){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([n,p,d])=>{const a=document.createElement("article");a.className="price-card";a.innerHTML="<h3>"+n+"</h3><strong>"+p+"</strong><p>"+d+'</p><button type="button">Preview package</button>';a.querySelector("button").addEventListener("click",()=>quote("",n));return a;}));}
+function pricing(mode){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+  document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([name,fee,fit])=>{
+    const card=document.createElement("article");card.className="price-card";
+    const title=document.createElement("h3");title.textContent=name;
+    const price=document.createElement("strong");price.textContent=fee;
+    const scopeFit=document.createElement("p");scopeFit.textContent=fit;
+    const heading=document.createElement("h4");heading.className="inclusions-title";heading.textContent="What’s included";
+    const list=document.createElement("ul");list.className="card-inclusions";
+    list.replaceChildren(...inclusions[name].map(value=>{const row=document.createElement("li");row.textContent=value;return row;}));
+    const preview=document.createElement("button");preview.type="button";preview.textContent="Preview package";preview.addEventListener("click",()=>quote("",name));
+    card.replaceChildren(title,price,scopeFit,heading,list,preview);
+    return card;
+  }));
+}
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>pricing(b.dataset.mode)));pricing("once");
 const heroTrade=document.querySelector("#hero-trade"),heroPackage=document.querySelector("#hero-package");
 if(heroTrade&&heroPackage){

@@ -34,3 +34,9 @@
 @media(max-width:900px){.studio-home .nav nav{gap:15px}.studio-home .intro-grid{gap:24px}.studio-home .studio-hero h1{font-size:clamp(2.7rem,6.8vw,5rem)}}
 @media(max-width:750px){.studio-home .intro-grid{grid-template-columns:1fr;padding:32px 0 50px;gap:25px}.studio-home .studio-hero h1{font-size:clamp(2.72rem,9.5vw,4.5rem)}.studio-home .intro.studio-hero::before{background-size:auto,cover;background-position:center;opacity:.17}.studio-hero::after{inset:0;background-position:right 20%}.quote-launch{padding:16px}.quick-facts{grid-template-columns:1fr 1fr}.quick-facts div:nth-child(2){border-right:0}.quick-facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}.studio-home .content{padding-block:33px}.studio-home #trades{padding-top:6px}.studio-home .section-head{margin-bottom:15px}.service-grid,.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service-grid article{padding:12px}.faq-wrap{grid-template-columns:1fr;gap:12px}.closing-row{min-height:130px;align-items:flex-start;flex-direction:column;justify-content:center}}
 @media(max-width:390px){.service-grid{grid-template-columns:1fr}.studio-home .nav nav{display:none}}
+
+/* Use the same inclusions on the pricing cards and on the written quote. */
+.price-card .inclusions-title{font-size:.88rem;line-height:1.35;margin:0 0 .6rem;font-weight:750;border-top:1px solid var(--line);padding-top:.7rem;width:100%}
+.price-card .card-inclusions{list-style:none;padding:0;margin:0 0 1.1rem;width:100%;display:grid;gap:.48rem;color:var(--sub);font-size:.875rem;line-height:1.4}
+.price-card .card-inclusions li{position:relative;padding-left:1.28rem;overflow-wrap:anywhere}
+.price-card .card-inclusions li::before{content:"";position:absolute;left:.05rem;top:.35rem;width:.55rem;height:.31rem;border:solid var(--blue-deep);border-width:0 0 2px 2px;transform:rotate(-45deg)}
