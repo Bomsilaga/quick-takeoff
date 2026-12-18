@@ -101,3 +101,64 @@ export const faqs = [
   ["Is the fee for construction work?", "No. Our fee is for estimating and takeoff services only. Your quote to the builder is your own price."],
   ["Can I send plans or make a payment here?", "Not yet. The request form checks your details and files, but in this preview nothing is saved or sent and no payment is taken."],
 ];
+
+// How each trade is priced: which package a job usually falls into, what moves our fee,
+// and how the trade's own price to the builder is built from the measured quantities.
+export const tradePricing = {
+  "concrete": {
+    sizes: ["A single-storey slab on ground, or a driveway and paths from one clear plan", "A double-storey or split-level slab set, a duplex, or a slab with many thickenings and set-downs", "Suspended slabs, basements, retaining walls or multi-unit packages"],
+    drivers: ["Number of pours, levels and slab types", "Footing, pier and thickening counts", "Set-downs, rebates and steps in the slab", "Whether reinforcement is fully scheduled on the drawings"],
+    buildup: [["Slab place and finish", "m²", "Labour, finish type, curing"], ["Concrete supply", "m³", "Mix grade, pump, wastage"], ["Edge and step formwork", "lm", "Form, strip, re-use"], ["Mesh and bar", "m² · t", "Supply, chairs, laps, fixing"]] },
+  "carpentry": {
+    sizes: ["One deck or pergola, or a single-level fix-out", "A full house frame, or a two-storey fix-out", "Multi-unit framing or large joinery packages"],
+    drivers: ["Wall heights, levels and roof form", "How detailed the framing schedule is", "Number of door, window and trim types", "Whether trusses and frames are supplied by others"],
+    buildup: [["Wall framing", "lm", "Studs, plates, noggings, labour"], ["Decking and flooring", "m²", "Boards, joists, fixings"], ["Doors and hardware", "count", "Hang, hardware, adjust"], ["Skirting and architraves", "lm", "Profile, cuts, fixing"]] },
+  "painting": {
+    sizes: ["One apartment, or a house repaint up to about 150 m²", "A full new-build house, or a small commercial repaint", "Multi-unit or larger commercial painting"],
+    drivers: ["Ceiling heights and access", "Number of colours and coat systems", "Door, frame and trim counts", "How much prep and repair is needed"],
+    buildup: [["Walls", "m²", "Coat system, prep, labour"], ["Ceilings", "m²", "Height, access, coats"], ["Doors and frames", "count", "Both faces, edges, frames"], ["Trims", "lm", "Skirting, architraves, cut-ins"]] },
+  "fit-out": {
+    sizes: ["A small tenancy with one partition and one ceiling type", "A tenancy with several partition types, ceilings and joinery", "Multi-floor or large tenancies"],
+    drivers: ["Partition types and heights", "Number of ceiling systems", "Door and hardware schedules", "Interfaces with services and other trades"],
+    buildup: [["Partitions by type", "lm", "Track, stud, board, set"], ["Ceilings by system", "m²", "Grid or set, tiles, bulkheads"], ["Doors", "count", "Frame, leaf, hardware"], ["Joinery", "count · lm", "Units, benchtops, install"]] },
+  "tiling": {
+    sizes: ["One bathroom, laundry or splashback, or up to about 150 m² of floor", "Several wet areas, or floor tiling through a whole house", "Multi-unit wet areas or commercial tiling"],
+    drivers: ["Number of tile types and sizes", "Feature walls, niches and set-outs", "Screeds and falls to drains", "Trim and junction types"],
+    buildup: [["Floor tiles", "m²", "Tile, adhesive, grout, labour"], ["Wall tiles", "m²", "Set-out, cuts, labour"], ["Trims and junctions", "lm", "Trim type, mitres"], ["Niches and features", "count", "Forming, waterproofing, cuts"]] },
+  "flooring": {
+    sizes: ["One finish across one level, up to about 150 m²", "Mixed finishes across a house or apartment", "Multi-unit or commercial flooring"],
+    drivers: ["Number of finishes and rooms", "Stairs and landings", "Levelling and floor prep", "Transitions between finishes"],
+    buildup: [["Floor finish", "m²", "Product, laying, wastage"], ["Underlay and levelling", "m²", "Underlay, compound, prep"], ["Scotia and transitions", "lm", "Profiles, fixing"], ["Stair treads", "count", "Nosings, cuts, labour"]] },
+  "plastering": {
+    sizes: ["One room set or a small extension", "A full house lining", "Multi-unit or commercial linings"],
+    drivers: ["Board types and fire or wet ratings", "Ceiling heights", "Bulkheads and cornice detail", "Insulation if in your scope"],
+    buildup: [["Wall linings", "m²", "Board, fixing, setting"], ["Ceiling linings", "m²", "Battens, board, setting"], ["Cornice", "lm", "Profile, mitres"], ["Bulkheads", "lm", "Framing, board, set"]] },
+  "waterproofing": {
+    sizes: ["One or two wet areas, or a single balcony", "All wet areas in a house, or several balconies", "Podiums, planters, basements or multi-unit packages"],
+    drivers: ["Membrane systems specified", "Upstand heights and set-downs", "Penetration and drain counts", "Certification requirements"],
+    buildup: [["Membrane", "m²", "System, coats, primer"], ["Upstands and junctions", "lm", "Bond breaker, reinforcing"], ["Penetrations", "count", "Collars, sealing"], ["Puddle flanges and drains", "count", "Supply and install"]] },
+  "render-cladding": {
+    sizes: ["One elevation or a small extension", "A full house façade", "Multi-unit or commercial façades"],
+    drivers: ["Storeys and access", "Number of render or cladding systems", "Openings and reveals", "Corner, trim and joint detail"],
+    buildup: [["Render or cladding", "m²", "Net of openings, system, coats"], ["Reveals", "lm", "Window and door reveals"], ["Corners and trims", "lm", "Beads, flashings, trims"], ["Access", "item", "Scaffold or EWP allowance"]] },
+};
+
+// Services page: ways to buy, questions, and placeholder reviews.
+// The reviews are PLACEHOLDERS for layout only. Replace them with real, verifiable reviews before launch.
+export const serviceOptions = [
+  { name: "Quantities only", tag: "TAKEOFF", gets: ["Marked-up drawings", "Quantity schedule in Excel", "Questions for the builder"], best: "You have your own rates and estimating sheet and just need the measuring done.", link: "/services/quantity-takeoff" },
+  { name: "Quantities + pricing", tag: "ESTIMATE", gets: ["Everything in a takeoff", "Editable estimate with labour, materials and margin", "Your rate card saved for next time"], best: "You want a priced job you can check and adjust before you commit.", link: "/services/trade-estimating" },
+  { name: "Full quote", tag: "QUOTE", gets: ["Everything in an estimate", "PDF quote in your branding", "Inclusions, exclusions and terms written up"], best: "You want something ready to send to the builder today.", link: "/services/quote-preparation" },
+];
+export const serviceFaqs = [
+  ["Which service should I start with?", "If you already price your own work, start with a quantity takeoff. If you want a number to send, choose an estimate or a full quote. Pick “Not sure” on the form and we’ll suggest one."],
+  ["Can I order quantities without pricing?", "Yes. A takeoff on its own gives you the marked-up drawings and the quantity schedule. You add your own rates."],
+  ["Can I upgrade a takeoff to a quote later?", "Yes. We price the quantities we already measured, so you only pay the difference between the packages."],
+  ["Do you work in every state?", "Yes. We work from drawings, so we can take jobs from any Australian state or territory."],
+  ["How is the fee worked out?", "By the size and complexity of the drawings: how many areas, sheets and details need measuring. We confirm a fixed fee before work starts."],
+];
+export const placeholderReviews = [
+  ["[Client name]", "[Trade] · [Suburb, State]", "Placeholder review. Replace with a real client quote about turnaround or accuracy before launch."],
+  ["[Client name]", "[Trade] · [Suburb, State]", "Placeholder review. Replace with a real client quote about the marked-up drawings or the estimate."],
+  ["[Client name]", "[Trade] · [Suburb, State]", "Placeholder review. Replace with a real client quote about winning a tender or saving time."],
+];
