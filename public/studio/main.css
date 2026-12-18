@@ -117,3 +117,9 @@ a.trade{text-decoration:none}
 @media(max-width:980px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr;gap:24px}.sample-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.card-grid,.sample-grid{grid-template-columns:1fr}.foot-grid{grid-template-columns:1fr 1fr;gap:24px}.foot-brand{grid-column:1/-1}.facts{grid-template-columns:1fr}.page-hero-inner{padding:46px 0 44px}}
 @media print{.site-header,.site-footer{display:none!important}}
+
+/* Use the same inclusions on the pricing cards and on the written quote. */
+.price-card .inclusions-title{font-size:.88rem;line-height:1.35;margin:0 0 .6rem;font-weight:750;border-top:1px solid var(--line);padding-top:.7rem;width:100%}
+.price-card .card-inclusions{list-style:none;padding:0;margin:0 0 1.1rem;width:100%;display:grid;gap:.48rem;color:var(--sub);font-size:.875rem;line-height:1.4}
+.price-card .card-inclusions li{position:relative;padding-left:1.28rem;overflow-wrap:anywhere}
+.price-card .card-inclusions li::before{content:"";position:absolute;left:.05rem;top:.35rem;width:.55rem;height:.31rem;border:solid var(--blue-deep);border-width:0 0 2px 2px;transform:rotate(-45deg)}
