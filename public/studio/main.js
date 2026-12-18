@@ -15,3 +15,8 @@ document.querySelectorAll("[data-quote]").forEach(el=>el.addEventListener("click
 document.querySelector("#trade-grid").replaceChildren(...trades.map(([id,n,d])=>{const b=document.createElement("button");b.type="button";b.className="trade";b.innerHTML='<img width="640" height="400" loading="lazy" src="/studio/img/'+id+'.webp" alt=""><span><strong>'+n+'</strong><small>'+d+'</small></span>';b.addEventListener("click",()=>quote(n));return b;}));
 function pricing(mode){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([n,p,d])=>{const a=document.createElement("article");a.className="price-card";a.innerHTML="<h3>"+n+"</h3><strong>"+p+"</strong><p>"+d+'</p><button type="button">Preview package</button>';a.querySelector("button").addEventListener("click",()=>quote("",n));return a;}));}
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>pricing(b.dataset.mode)));pricing("once");
+const heroTrade=document.querySelector("#hero-trade"),heroPackage=document.querySelector("#hero-package");
+if(heroTrade&&heroPackage){
+  for(const [,name] of trades)heroTrade.add(new Option(name,name));
+  for(const [name,fee] of everyFee)heroPackage.add(new Option(name+" · "+fee,name));
+}
