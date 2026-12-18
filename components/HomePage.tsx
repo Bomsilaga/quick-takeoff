@@ -20,9 +20,9 @@ export function HomePage(){
     <Header/>
     <main id="main-content">
       <Hero/>
-      <TradeSelector onTrade={setTrade}/>
-      <Deliverables/>
       <PricingSection onSelect={(type,size,which)=>{setPackageType(type);setJobSize(size);setTier(which);}}/>
+      <Deliverables/>
+      <TradeSelector onTrade={setTrade}/>
       <HowItWorks/>
       <UploadQuoteForm trade={trade} jobSize={jobSize} packageType={packageType} tier={tier} onTrade={setTrade} onJobSize={setJobSize} onPackageType={setPackageType} onTier={setTier}/>
       <FAQ/>

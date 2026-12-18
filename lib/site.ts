@@ -1,6 +1,6 @@
 export const nav = [
-  ["Trades", "#trades"], ["What You Get", "#deliverables"], ["Pricing", "#pricing"],
-  ["How It Works", "#how-it-works"], ["FAQ", "#faq"],
+  ["Pricing", "#pricing"], ["What you get", "#deliverables"], ["Trades", "#trades"],
+  ["FAQ", "#faq"],
 ] as const;
 
 const phone = (process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "").trim();

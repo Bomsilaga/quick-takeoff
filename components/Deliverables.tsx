@@ -9,10 +9,10 @@ const items=[
 export function Deliverables(){
   return <section className="section neutral" id="deliverables"><div className="wrap">
     <div className="section-heading split-heading">
-      <div><p className="eyebrow section-kicker"><span>02</span> The deliverables</p><h2>Not just a spreadsheet.</h2></div>
-      <p>Four deliverables you can check, adjust and use. You see where each number came from and decide what goes into your quote.</p>
+      <div><p className="eyebrow section-kicker">What you get</p><h2>See exactly what you’re pricing.</h2></div>
+      <p>Every package includes marked-up drawings, editable rates and a quote in your branding.</p>
     </div>
-    <div className="deliverable-grid">{items.map(([Icon,title,copy],i)=><article key={title} className="deliverable"><span className="feature-icon"><Icon size={21}/></span><span className="tile-index">0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>
+    <div className="deliverable-grid">{items.map(([Icon,title,copy])=><article key={title} className="deliverable"><span className="feature-icon"><Icon size={21}/></span><h3>{title}</h3><p>{copy}</p></article>)}</div>
     <SampleMarkupPreview/>
   </div></section>;
 }

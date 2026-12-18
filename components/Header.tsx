@@ -23,7 +23,7 @@ export function Header() {
       </nav>
       <div className="header-actions">
         {site.phone && <a className="icon-button phone-link" aria-label="Call Quick Takeoff" href={"tel:"+site.phone.replace(/[ ()-]/g,"")}><Phone size={17}/></a>}
-        <a href="#upload" className="button primary header-cta" onClick={()=>setOpen(false)}>Upload Plans <ArrowDownRight size={17}/></a>
+        <a href="#upload" className="button primary header-cta" onClick={()=>setOpen(false)}>Try quote preview <ArrowDownRight size={17}/></a>
         <button type="button" className="icon-button menu-button" aria-controls="main-navigation" aria-expanded={open} aria-label={open?"Close menu":"Open menu"} onClick={()=>setOpen(o=>!o)}>{open?<X size={22}/>:<Menu size={22}/>}</button>
       </div>
     </div>

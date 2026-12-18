@@ -14,15 +14,15 @@ export const trades = [
 
 export const tradeOptions = [...trades.map(t => ({id:t.id, name:t.name})), {id:"other",name:"Other single trade"}];
 export const packages = [
-  {name:"Small Trade Package", price:"A$195", label:"01 / SMALL", time:"48 hours for agreed small jobs", detail:"A straightforward single-trade residential job.", points:["House slab, bathroom or one finishing trade","Eligible paint, tile or flooring scopes up to 150 m²","All four deliverables and one revision round"], size:"small"},
-  {name:"Medium Trade Package", price:"A$395", label:"02 / MEDIUM", time:"48–72 hours", detail:"More drawings, levels or rooms, still one trade.", points:["Dual occupancy or townhouses up to four units","A small commercial fit-out for one trade","All four deliverables and two revision rounds"], size:"medium", featured:true},
-  {name:"Large Trade Package", price:"A$795", prefix:"From", label:"03 / LARGE", time:"From 72 hours; confirmed upfront", detail:"A larger or more complex trade scope.", points:["Multi-unit, warehouse or larger fit-out work","Fixed fee agreed once the scope is reviewed","All four deliverables and a scope call"], size:"large"},
+  {name:"Small Trade Package", price:"A$175.50", label:"01 / SMALL", time:"48 hours for agreed small jobs", detail:"A straightforward single-trade residential job.", points:["House slab, bathroom or one finishing trade","Eligible paint, tile or flooring scopes up to 150 m²","All four deliverables and one revision round"], size:"small"},
+  {name:"Medium Trade Package", price:"A$355.50", label:"02 / MEDIUM", time:"48–72 hours", detail:"More drawings, levels or rooms, still one trade.", points:["Dual occupancy or townhouses up to four units","A small commercial fit-out for one trade","All four deliverables and two revision rounds"], size:"medium", featured:true},
+  {name:"Large Trade Package", price:"A$715.50", prefix:"From", label:"03 / LARGE", time:"From 72 hours; confirmed upfront", detail:"A larger or more complex trade scope.", points:["Multi-unit, warehouse or larger fit-out work","Fixed fee agreed once the scope is reviewed","All four deliverables and a scope call"], size:"large"},
 ] as const;
 
 export const retainers = [
-  {name:"Starter Tradie", price:"A$690", label:"01 / STARTER", time:"Priority 48 hours on eligible jobs", detail:"Up to 4 small or medium single-trade jobs per month.", points:["Saved company rate card","Priority queue for standard jobs","One unused job rolls over for 30 days"], size:"unsure"},
-  {name:"Growing Crew", price:"A$1,490", label:"02 / GROWING", time:"Priority 24–48 hours when confirmed", detail:"Up to 10 single-trade jobs per month.", points:["Branded quotes and agreed revision updates","One eligible rush job per month","Two unused jobs roll over for 30 days"], size:"unsure", featured:true},
-  {name:"Full Estimating Partner", price:"A$2,800", label:"03 / PARTNER", time:"Tender-deadline priority", detail:"Up to 20 jobs per month, one trade per job.", points:["Dedicated estimator workflow","Help across trades as separate packages","Rate-card review and three eligible rush jobs"], size:"unsure"},
+  {name:"Starter Tradie", price:"A$621", label:"01 / STARTER", time:"Priority 48 hours on eligible jobs", detail:"Up to 4 small or medium single-trade jobs per month.", points:["Saved company rate card","Priority queue for standard jobs","One unused job rolls over for 30 days"], size:"unsure"},
+  {name:"Growing Crew", price:"A$1,341", label:"02 / GROWING", time:"Priority 24–48 hours when confirmed", detail:"Up to 10 single-trade jobs per month.", points:["Branded quotes and agreed revision updates","One eligible rush job per month","Two unused jobs roll over for 30 days"], size:"unsure", featured:true},
+  {name:"Full Estimating Partner", price:"A$2,520", label:"03 / PARTNER", time:"Tender-deadline priority", detail:"Up to 20 jobs per month, one trade per job.", points:["Dedicated estimator workflow","Help across trades as separate packages","Rate-card review and three eligible rush jobs"], size:"unsure"},
 ] as const;
 
 export const faqs = [
@@ -31,5 +31,5 @@ export const faqs = [
   {q:"What if the architect issues revised drawings?", a:"Send the addendum and new drawing revision. We’ll identify what changed and update the affected quantities and pricing within the agreed revision allowance. We’ll confirm any extra charge before taking on a material scope change."},
   {q:"My tender is due tomorrow. Can you turn it around?", a:"A 24-hour rush is available for suitable jobs, subject to capacity and a complete drawing set. The rush fee is 50% on top of the agreed price. We confirm the deadline before work starts."},
   {q:"What happens to the plans and details I enter?", a:previewRetention.faq},
-  {q:"How does the first-job offer work?", a:"The launch offer is 50% off your first eligible once-off takeoff, capped at A$250. It applies to the takeoff package, not rush fees or monthly plans. We’ll confirm the fee before you commit."},
+  {q:"How does launch pricing work?", a:"The fees shown already include the 10% launch reduction on all once-off packages and monthly retainers. No code needed. The rush surcharge still applies when requested and confirmed."},
 ] as const;
