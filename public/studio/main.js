@@ -12,7 +12,8 @@ function sync(){
 }
 function quote(trade="",name=""){tradePick.value=trade;packagePick.value=name;sync();if(!dlg.open)dlg.showModal();}
 document.querySelectorAll("[data-quote]").forEach(el=>el.addEventListener("click",()=>quote("",el.dataset.package||"")));tradePick.addEventListener("change",sync);packagePick.addEventListener("change",sync);
-document.querySelector("#trade-grid").replaceChildren(...trades.map(([id,n,d])=>{const b=document.createElement("button");b.type="button";b.className="trade";b.innerHTML='<img width="640" height="400" loading="lazy" src="/studio/img/'+id+'.webp" alt=""><span><strong>'+n+'</strong><small>'+d+'</small></span>';b.addEventListener("click",()=>quote(n));return b;}));
+const tradeSlug={fitout:"fit-out",plaster:"plastering",render:"render-cladding"};
+document.querySelector("#trade-grid").replaceChildren(...trades.map(([id,n,d])=>{const a=document.createElement("a");a.className="trade";a.href="/trades/"+(tradeSlug[id]||id);a.innerHTML='<img width="640" height="400" loading="lazy" src="/studio/img/'+id+'.webp" alt=""><span><strong>'+n+'</strong><small>'+d+'</small><em>Scope &amp; pricing →</em></span>';return a;}));
 function pricing(mode){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
   document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([name,fee,fit])=>{

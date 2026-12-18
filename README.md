@@ -60,6 +60,12 @@ Next.js generates its own next-env.d.ts declaration file on first run or build.
 - The preview file-retention notice is linked from the footer and shown before upload. Files and form details exist only in request memory for validation; it doesn’t write to storage, send notifications or create a lead. The success response returns retained: false.
 - The site uses no analytics, tracking or payment scripts. Indexing is disabled by default.
 
+## Site pages and images
+
+The live pages are static HTML in public/studio. Page text, trades, services and image slots are in scripts/site-data.mjs. After editing, run **npm run pages** to rebuild every page and refresh the shared header and footer.
+
+To replace a stand-in image, save the new file as public/studio/img/site/<slot>.webp (slot names and prompts are in KREA-PROMPTS.md), then run **npm run pages**. To replace a trade photo, save it as public/studio/img/site/trade-<trade-slug>.webp.
+
 ## Business details and preview on Vercel
 
 Import this directory as a new Next.js project; the build command is **npm run build**. A protected preview is the appropriate first deployment. Use the deployment address first; connect quicktakeoff.com.au only once the business owns it. No real domain, ABN, private contact, email service or payment account was connected to this source.
