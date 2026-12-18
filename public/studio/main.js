@@ -1,0 +1,17 @@
+const dlg=document.querySelector("#quote"),tradePick=document.querySelector("#trade-pick"),packagePick=document.querySelector("#package-pick"),out=document.querySelector("#quote-result"),fit=document.querySelector("#package-fit");
+for(const [,name] of trades) tradePick.add(new Option(name,name));for(const [name] of everyFee) packagePick.add(new Option(name,name));
+const detailBox=document.querySelector("#package-details"),scopeLine=document.querySelector("#trade-scope"),list=document.querySelector("#package-inclusions");
+function sync(){
+  const f=everyFee.find(f=>f[0]===packagePick.value);const unsure=packagePick.value==="not-sure";
+  detailBox.hidden=!f;
+  document.querySelector("#open-written-quote").href="/quote.html?"+new URLSearchParams({trade:tradePick.value,package:packagePick.value});
+  fit.textContent=f?f[2]:"";
+  scopeLine.textContent=f&&scope[tradePick.value]?"Trade scope: "+scope[tradePick.value]:"";
+  list.replaceChildren(...(f?inclusions[f[0]]:[]).map(value=>{const li=document.createElement("li");li.textContent=value;return li;}));
+  out.textContent=unsure?"Scope review needed. No price assumed.":f?[tradePick.value,(f[0]+": "+f[1]+" ex GST")].filter(Boolean).join(" · "):"Choose a package to see its price.";
+}
+function quote(trade="",name=""){tradePick.value=trade;packagePick.value=name;sync();if(!dlg.open)dlg.showModal();}
+document.querySelectorAll("[data-quote]").forEach(el=>el.addEventListener("click",()=>quote("",el.dataset.package||"")));tradePick.addEventListener("change",sync);packagePick.addEventListener("change",sync);
+document.querySelector("#trade-grid").replaceChildren(...trades.map(([id,n,d])=>{const b=document.createElement("button");b.type="button";b.className="trade";b.innerHTML='<img width="640" height="400" loading="lazy" src="/studio/img/'+id+'.webp" alt=""><span><strong>'+n+'</strong><small>'+d+'</small></span>';b.addEventListener("click",()=>quote(n));return b;}));
+function pricing(mode){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([n,p,d])=>{const a=document.createElement("article");a.className="price-card";a.innerHTML="<h3>"+n+"</h3><strong>"+p+"</strong><p>"+d+'</p><button type="button">Preview package</button>';a.querySelector("button").addEventListener("click",()=>quote("",n));return a;}));}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>pricing(b.dataset.mode)));pricing("once");
