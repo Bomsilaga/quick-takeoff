@@ -52,7 +52,7 @@ function page({ path, title, description, active, body, schema = [], scripts = [
   return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}"><meta name="theme-color" content="#0c2340">
 <meta property="og:type" content="website"><meta property="og:locale" content="en_AU"><meta property="og:site_name" content="Quick Takeoff"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${og}"><meta name="twitter:card" content="summary_large_image">
-${ld}<link rel="stylesheet" href="/studio/main.css"><script src="/studio/package-data.js" defer></script><script src="/studio/site.js" defer></script>${scripts.map((s) => `<script src="${s}" defer></script>`).join("")}</head><body class="studio-home inner">
+${ld}<link rel="stylesheet" href="/studio/main.css"><link rel="stylesheet" href="/studio/theme.css"><link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/studio/package-data.js" defer></script><script src="/studio/site.js" defer></script>${scripts.map((s) => `<script src="${s}" defer></script>`).join("")}</head><body class="studio-home inner">
 <a class="skip" href="#main">Skip to content</a>
 ${header(active)}
 <main id="main">${body}</main>

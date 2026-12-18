@@ -1,5 +1,7 @@
 # Image prompts
 
+All 12 slots were generated with Krea 2 Large (krea/krea-2/large) at 1K and saved as WebP. Re-run a prompt below to replace one.
+
 Generate each image at 16:9, at least 1600 px wide. Save it as WebP at the path shown, then run `npm run pages` and commit.
 
 ## hero-1
