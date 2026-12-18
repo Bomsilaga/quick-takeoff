@@ -20,3 +20,29 @@ const els=document.querySelectorAll("main section:not(.studio-hero):not(.page-he
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -8% 0px"});
 els.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)return;el.classList.add("reveal");io.observe(el);});
 })();
+// Live takeoff: plays when in view, counts the schedule up, then loops.
+(()=>{
+const stages=document.querySelectorAll("[data-live]");if(!stages.length)return;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt=(el,v)=>el.textContent=el.hasAttribute("data-money")?"A$"+Math.round(v).toLocaleString("en-AU"):v.toFixed(1);
+stages.forEach(stage=>{
+  const nums=[...stage.querySelectorAll("[data-count]")];
+  if(reduced)return;
+  let timers=[],visible=false,running=false;
+  const count=(el,at)=>timers.push(setTimeout(()=>{const end=+el.dataset.count,t0=performance.now(),d=700;const tick=now=>{const k=Math.min(1,(now-t0)/d);fmt(el,end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);},at));
+  function play(){
+    running=true;timers.forEach(clearTimeout);timers=[];
+    stage.classList.remove("play","fade");void stage.offsetWidth;nums.forEach(el=>fmt(el,0));stage.classList.add("play");
+    nums.forEach((el,i)=>count(el,el.hasAttribute("data-money")?8500:3100+i*900));
+    timers.push(setTimeout(()=>stage.classList.add("fade"),13200));
+    timers.push(setTimeout(()=>{running=false;if(visible)play();},14000));
+  }
+  new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;if(visible&&!running)play();}),{threshold:.35}).observe(stage);
+});
+})();
+// Service icons draw in when their cards appear
+(()=>{
+const cards=document.querySelectorAll(".service-grid article");if(!cards.length||!("IntersectionObserver" in window))return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-drawn");io.unobserve(e.target);}}),{threshold:.5});
+cards.forEach(c=>io.observe(c));
+})();

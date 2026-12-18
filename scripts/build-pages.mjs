@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { imageSlots, services, trades, areas, onceOff, monthly, faqs } from "./site-data.mjs";
+import { liveTakeoff } from "./live-takeoff.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const studio = join(root, "public/studio");
@@ -52,7 +53,7 @@ function page({ path, title, description, active, body, schema = [], scripts = [
   return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}"><meta name="theme-color" content="#0c2340">
 <meta property="og:type" content="website"><meta property="og:locale" content="en_AU"><meta property="og:site_name" content="Quick Takeoff"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${og}"><meta name="twitter:card" content="summary_large_image">
-${ld}<link rel="stylesheet" href="/studio/main.css"><link rel="stylesheet" href="/studio/theme.css"><link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/studio/package-data.js" defer></script><script src="/studio/site.js" defer></script>${scripts.map((s) => `<script src="${s}" defer></script>`).join("")}</head><body class="studio-home inner">
+${ld}<link rel="stylesheet" href="/studio/main.css"><link rel="stylesheet" href="/studio/theme.css"><link rel="stylesheet" href="/studio/motion.css"><link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/studio/package-data.js" defer></script><script src="/studio/site.js" defer></script>${scripts.map((s) => `<script src="${s}" defer></script>`).join("")}</head><body class="studio-home inner">
 <a class="skip" href="#main">Skip to content</a>
 ${header(active)}
 <main id="main">${body}</main>
@@ -60,9 +61,12 @@ ${footer()}
 </body></html>`;
 }
 
+const ticker = () => { const row = trades.map((t) => `<a href="/trades/${t.slug}">${t.name}</a>`).join('<i aria-hidden="true">◆</i>'); return `<div class="ticker" aria-label="Trades we cover"><div class="ticker-track">${row}<i aria-hidden="true">◆</i><span aria-hidden="true" class="ticker-dup">${row}<i>◆</i></span></div></div>`; };
+const target = `<svg class="survey" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" pathLength="1"/><circle cx="100" cy="100" r="56" pathLength="1"/><path d="M100 0v200M0 100h200" pathLength="1"/><g class="survey-spin"><path d="M100 12a88 88 0 0 1 88 88" pathLength="1"/><circle cx="188" cy="100" r="5"/></g><text x="108" y="94">37.81° S · 144.96° E</text></svg>`;
+const heroVideo = () => existsSync(join(studio, "img/site/hero-loop.mp4")) ? `<video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${img("hero-1").src}" aria-hidden="true"><source src="/studio/img/site/hero-loop.mp4" type="video/mp4"></video>` : "";
 const crumbs = (items) => `<nav class="crumbs shell" aria-label="Breadcrumb"><ol>${items.map(([h, l], i) => (i === items.length - 1 ? `<li aria-current="page">${l}</li>` : `<li><a href="${h}">${l}</a></li>`)).join("")}</ol></nav>`;
 const crumbSchema = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([h, l], i) => ({ "@type": "ListItem", position: i + 1, name: l, item: ORIGIN + h })) });
-const pageHero = ({ kicker, h1, lead, image, cta = true }) => { const im = img(image); return `<section class="page-hero"><div class="page-hero-bg" style="background-image:url('${im.src}')" role="img" aria-label="${esc(im.alt)}"></div><div class="shell page-hero-inner"><p class="kicker">${kicker}</p><h1>${h1}</h1><p class="lead">${lead}</p>${cta ? '<div class="actions"><a class="button" href="/get-quote">Get a fixed fee</a><a class="line" href="/pricing">See pricing</a></div>' : ""}</div></section>`; };
+const pageHero = ({ kicker, h1, lead, image, cta = true }) => { const im = img(image); return `<section class="page-hero"><div class="page-hero-bg" style="background-image:url('${im.src}')" role="img" aria-label="${esc(im.alt)}"></div><div class="shell page-hero-inner">${target}<p class="kicker">${kicker}</p><h1>${h1}</h1><p class="lead">${lead}</p>${cta ? '<div class="actions"><a class="button" href="/get-quote">Get a fixed fee</a><a class="line" href="/pricing">See pricing</a></div>' : ""}</div></section>`; };
 const ctaBand = (h = "Ready to price a job?", sub = "Send the drawings. We’ll confirm the fee and turnaround before any work starts.") => `<div class="closing"><div class="shell closing-row"><div><p class="kicker">GET STARTED</p><h2>${h}</h2><p class="closing-sub">${sub}</p></div><a class="button" href="/get-quote">Send your plans</a></div></div>`;
 const serviceCards = (list) => `<div class="card-grid">${list.map((s) => { const im = img(s.img); return `<a class="photo-card" href="/services/${s.slug}"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="360" loading="lazy"><span><strong>${s.name}</strong><small>${s.short}</small><em>Learn more →</em></span></a>`; }).join("")}</div>`;
 const tradeCards = (list) => `<div class="trade-grid">${list.map((t) => `<a class="trade" href="/trades/${t.slug}"><img width="640" height="400" loading="lazy" src="${tradeImg(t)}" alt=""><span><strong>${t.name}</strong><small>${t.short}</small></span></a>`).join("")}</div>`;
@@ -70,7 +74,7 @@ const checks = (items) => `<ul class="checks dark-ink">${items.map((p) => `<li>$
 const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d]) => `<article class="price-card"><h3>${n}</h3><strong>${p}</strong><p>${d}</p><a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
 const faqBlock = (list) => `<div class="faq-list">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 const faqSchema = (list) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: list.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
-const steps = `<ol class="steps"><li><span>1</span><h3>Send the drawings</h3><p>Upload plans and tell us your trade and deadline.</p></li><li><span>2</span><h3>Confirm the scope</h3><p>We check the drawings and agree a fixed fee and turnaround.</p></li><li><span>3</span><h3>Measure and price</h3><p>We mark up quantities and price them with agreed rates.</p></li><li><span>4</span><h3>Review and send</h3><p>Check the markup and estimate, then send your quote.</p></li></ol>`;
+const steps = `<div class="tape" aria-hidden="true"><span>0</span><span>12</span><span>24</span><span>36</span><span>48 H</span></div><ol class="steps"><li><span>1</span><h3>Send the drawings</h3><p>Upload plans and tell us your trade and deadline.</p></li><li><span>2</span><h3>Confirm the scope</h3><p>We check the drawings and agree a fixed fee and turnaround.</p></li><li><span>3</span><h3>Measure and price</h3><p>We mark up quantities and price them with agreed rates.</p></li><li><span>4</span><h3>Review and send</h3><p>Check the markup and estimate, then send your quote.</p></li></ol>`;
 
 const out = {};
 
@@ -92,7 +96,7 @@ for (const s of services) {
     body: `${pageHero({ kicker: "SERVICES", h1: s.name + ".", lead: s.intro, image: s.img })}
 ${crumbs([["/", "Home"], ["/services", "Services"], ["/services/" + s.slug, s.name]])}
 <section class="shell content split"><div><p class="kicker">WHAT YOU GET</p><h2>What’s included.</h2>${checks(s.points)}<p class="who"><strong>Best for:</strong> ${s.who}</p></div><figure class="split-img"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="480" loading="lazy"></figure></section>
-<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">TRADES</p><h2>Available for every trade we cover.</h2></div><a class="line" href="/trades">All trades →</a></div>${tradeCards(trades.slice(0, 6))}</div></section>
+${s.slug === "quantity-takeoff" ? liveTakeoff() : ""}<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">TRADES</p><h2>Available for every trade we cover.</h2></div><a class="line" href="/trades">All trades →</a></div>${tradeCards(trades.slice(0, 6))}</div></section>
 <section class="shell content"><div class="section-head"><div><p class="kicker">MORE SERVICES</p><h2>Related services.</h2></div></div>${serviceCards(others)}</section>
 ${ctaBand()}` });
 }
@@ -103,6 +107,7 @@ out["trades.html"] = page({ path: "/trades", active: "trades", title: "Trades We
   schema: [crumbSchema([["/", "Home"], ["/trades", "Trades"]])],
   body: `${pageHero({ kicker: "TRADE COVERAGE", h1: "Trades we cover.", lead: "Nine residential and light commercial trades, each measured the way that trade prices its work.", image: "hero-3" })}
 ${crumbs([["/", "Home"], ["/trades", "Trades"]])}
+${ticker()}
 <section class="shell content">${tradeCards(trades)}<p class="caption">Trade images are illustrative. Need a trade that isn’t listed? <a href="/get-quote">Ask us</a>.</p></section>
 ${ctaBand()}` });
 
@@ -110,7 +115,7 @@ for (const t of trades) {
   const others = trades.filter((x) => x !== t).slice(0, 3);
   out["trades/" + t.slug + ".html"] = page({ path: "/trades/" + t.slug, active: "trades", title: `${t.name} Takeoff & Estimating Services | Quick Takeoff`, description: `${t.name} quantity takeoffs and estimates for Australian subcontractors. ${t.intro}`, ogImage: tradeImg(t),
     schema: [crumbSchema([["/", "Home"], ["/trades", "Trades"], ["/trades/" + t.slug, t.name]]), { "@context": "https://schema.org", "@type": "Service", name: t.name + " estimating", serviceType: "Quantity takeoff", description: t.intro, areaServed: "AU", provider: { "@type": "ProfessionalService", name: "Quick Takeoff", url: ORIGIN } }],
-    body: `<section class="page-hero"><div class="page-hero-bg" style="background-image:url('${tradeImg(t)}')" role="img" aria-label="${esc(t.name)} work"></div><div class="shell page-hero-inner"><p class="kicker">TRADE ESTIMATING</p><h1>${t.name} estimating.</h1><p class="lead">${t.intro}</p><div class="actions"><a class="button" href="/get-quote?trade=${t.slug}">Price a ${t.name.toLowerCase()} job</a><a class="line" href="/pricing">See pricing</a></div></div></section>
+    body: `<section class="page-hero"><div class="page-hero-bg" style="background-image:url('${tradeImg(t)}')" role="img" aria-label="${esc(t.name)} work"></div><div class="shell page-hero-inner">${target}<p class="kicker">TRADE ESTIMATING</p><h1>${t.name} estimating.</h1><p class="lead">${t.intro}</p><div class="actions"><a class="button" href="/get-quote?trade=${t.slug}">Price a ${t.name.toLowerCase()} job</a><a class="line" href="/pricing">See pricing</a></div></div></section>
 ${crumbs([["/", "Home"], ["/trades", "Trades"], ["/trades/" + t.slug, t.name]])}
 <section class="shell content split"><div><p class="kicker">WHAT WE MEASURE</p><h2>Measured the way you price.</h2>${checks(t.measures)}<dl class="facts"><div><dt>Units</dt><dd>${t.units}</dd></div><div><dt>Typical jobs</dt><dd>${t.jobs}</dd></div><div><dt>Turnaround</dt><dd>48 hours for eligible small jobs</dd></div></dl></div>
 <aside class="side-card"><p class="kicker">FIXED FEES</p><h3>${t.name} packages</h3><ul class="mini-prices">${onceOff.map(([n, p]) => `<li><span>${n}</span><strong>${p}</strong></li>`).join("")}</ul><p class="caption">Prices ex GST and include the 10% first-job offer.</p><a class="button" href="/get-quote?trade=${t.slug}">Get a fixed fee</a></aside></section>
@@ -161,6 +166,7 @@ ${crumbs([["/", "Home"], ["/samples", "Samples"]])}
 <figure><img src="/slab-takeoff-isometric.svg" alt="Illustrative slab takeoff showing measured layers" loading="lazy" width="800" height="600"><figcaption><strong>Takeoff</strong> Measured layers for a slab: area, edges, thickenings and mesh.</figcaption></figure>
 <figure><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy" width="800" height="600"><figcaption><strong>Markup</strong> Colour-coded drawings showing every measured item.</figcaption></figure>
 </section>
+${liveTakeoff()}
 <section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">FILES YOU GET</p><h2>Every job includes.</h2></div></div>${checks(["PDF marked-up drawings", "XLSX editable estimate", "PDF quote in your branding", "CSV quantity schedule on request"])}</div></section>
 ${ctaBand()}` }); }
 
@@ -193,6 +199,9 @@ for (const [file, active] of [["index.html", "home"], ["quote.html", ""]]) {
   let html = readFileSync(p, "utf8");
   html = html.replace(/<!--HEADER-->[\s\S]*?<!--\/HEADER-->/, header(active)).replace(/<!--FOOTER-->[\s\S]*?<!--\/FOOTER-->/, footer());
   html = html.replace(/(<!--HERO-SLIDES-->)[\s\S]*?(<!--\/HERO-SLIDES-->)/, (_, a, b) => a + ["hero-1", "hero-2", "hero-3", "hero-4"].map((s, i) => { const im = img(s); return `<div class="hero-slide${i ? "" : " is-on"}" style="background-image:url('${im.src}')" role="img" aria-label="${esc(im.alt)}"></div>`; }).join("") + b);
+  html = html.replace(/(<!--LIVE-->)[\s\S]*?(<!--\/LIVE-->)/, (_, a, b) => a + liveTakeoff() + b);
+  html = html.replace(/(<!--TICKER-->)[\s\S]*?(<!--\/TICKER-->)/, (_, a, b) => a + ticker() + b);
+  html = html.replace(/(<!--HERO-VIDEO-->)[\s\S]*?(<!--\/HERO-VIDEO-->)/, (_, a, b) => a + heroVideo() + b);
   html = html.replace(/(<!--SERVICE-CARDS-->)[\s\S]*?(<!--\/SERVICE-CARDS-->)/, (_, a, b) => a + serviceCards(services) + b);
   writeFileSync(p, html);
 }
