@@ -7,6 +7,16 @@ const fees={once:[["Small","A$165.75","One simple area with a clear plan set. Ex
   "Growing Crew":["Up to ten single-trade jobs per month","Branded quotes and agreed revision updates","Priority 24–48 hours when confirmed","One eligible rush job per month","Two unused jobs roll over for 30 days"],
   "Estimating Partner":["Up to 20 jobs per month, one trade per job","Dedicated estimator workflow and tender-deadline priority","Help across trades as separate packages","Company rate-card review","Three eligible rush jobs"]
 };
+// What each package leaves out, shown next to the inclusions so the price is never a surprise.
+const commonExclusions=["Site visits or measuring on site: we work from your drawings","Engineering, design or compliance checks","Material supply quotes or guaranteed supplier prices"];
+const exclusions={
+  Small:["A second trade (priced as its own package)","Several areas, levels or drawing sheets (that’s Medium)","More than one revision round","24-hour rush (50% on top, when available)",...commonExclusions],
+  Medium:["A second trade (priced as its own package)","Complex scopes such as basements or suspended slabs (that’s Large)","More than two revision rounds","24-hour rush (50% on top, when available)",...commonExclusions],
+  Large:["Work outside the scope agreed on the scope call","A second trade (priced as its own package)","24-hour rush (50% on top, when available)",...commonExclusions],
+  "Starter Tradie":["More than four jobs a month","Large jobs (quoted separately)","Rush jobs (50% on top, when available)","Unused jobs after the 30-day rollover",...commonExclusions],
+  "Growing Crew":["More than ten jobs a month","More than one rush job a month","Unused jobs after the 30-day rollover",...commonExclusions],
+  "Estimating Partner":["More than 20 jobs a month","Multi-trade jobs as one job (each trade counts as a job)","More than three rush jobs",...commonExclusions]
+};
 const scope={
  "Concrete & formwork":"Slabs by thickness and finish, footings, piers, edges and steps, and reinforcement where shown. Pump, excavation and spoil allowances identified separately.",
  "Carpentry":"Framing and timber lengths, doors, skirting, architraves, decks and pergolas where in scope.",
