@@ -15,6 +15,10 @@ const config: NextConfig = {
       fallback: [],
     };
   },
+  async redirects() {
+    // Send the old Vercel address to the real domain so search engines keep one copy.
+    return [{ source: "/:path*", has: [{ type: "host", value: "quick-takeoff.vercel.app" }], destination: "https://quicktakeoff.com.au/:path*", permanent: true }];
+  },
   async headers() {
     return [{
       source: "/:path*",
