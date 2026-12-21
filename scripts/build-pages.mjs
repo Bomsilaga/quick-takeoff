@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { imageSlots, services, trades, areas, onceOff, monthly, faqs, tradePricing, serviceOptions, serviceFaqs, placeholderReviews } from "./site-data.mjs";
 import { liveTakeoff } from "./live-takeoff.mjs";
+import vm from "node:vm";
 import { estimate, RATES, SITE_CLASSES, JOB_TYPES } from "../public/studio/calc-core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,7 +29,7 @@ const tradeImg = (t) => "/studio/img/" + (existsSync(join(studio, "img/site/trad
 export function header(active = "") {
   const a = (key) => (active === key ? ' aria-current="page"' : "");
   const drop = (key, label, href, items, all) => `<li class="has-drop"><a href="${href}"${a(key)}>${label}</a><button class="drop-toggle" type="button" aria-expanded="false" aria-label="Show ${label} menu"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><ul class="drop">${items.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("")}<li class="drop-all"><a href="${href}">${all} →</a></li></ul></li>`;
-  return `<!--HEADER--><header class="site-header"><div class="shell nav"><a class="brand" href="/" aria-label="Quick Takeoff home"><img class="logo" src="/studio/img/logo.webp" alt="Quick Takeoff" width="132" height="44"></a>
+  return `<!--HEADER--><div class="offer-bar"><div class="shell offer-bar-row"><span class="offer-bar-tag">LAUNCH OFFER</span><span class="offer-bar-text"><b>15% off</b> every package and monthly plan.<span class="offer-bar-sub"> Already taken off the prices you see.</span></span><a class="offer-bar-link" href="/pricing">See pricing →</a></div></div><header class="site-header"><div class="shell nav"><a class="brand" href="/" aria-label="Quick Takeoff home"><img class="logo" src="/studio/img/logo.webp" alt="Quick Takeoff" width="132" height="44"></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span><b class="sr">Menu</b></button>
 <nav id="site-nav" aria-label="Main navigation"><ul class="menu">
 <li><a href="/"${a("home")}>Home</a></li>
@@ -77,10 +78,14 @@ const ctaBand = (h = "Ready to price a job?", sub = "Send the drawings. We’ll 
 const serviceCards = (list) => `<div class="card-grid">${list.map((s) => { const im = img(s.img); return `<a class="photo-card" href="/services/${s.slug}"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="360" loading="lazy"><span><strong>${s.name}</strong><small>${s.short}</small><em>Learn more →</em></span></a>`; }).join("")}</div>`;
 const tradeCards = (list) => `<div class="trade-grid">${list.map((t) => `<a class="trade" href="/trades/${t.slug}"><img width="640" height="400" loading="lazy" src="${tradeImg(t)}" alt=""><span><strong>${t.name}</strong><small>${t.short}</small></span></a>`).join("")}</div>`;
 const checks = (items) => `<ul class="checks dark-ink">${items.map((p) => `<li>${p}</li>`).join("")}</ul>`;
+// Inclusions and exclusions come from the same file the homepage uses, so they never drift apart.
+const pkg = (() => { const c = {}; vm.createContext(c); vm.runInContext(readFileSync(join(studio, "package-data.js"), "utf8") + ";this.out={inclusions,exclusions};", c); return c.out; })();
+const scope = (n) => pkg.inclusions[n] ? `<details class="scope"><summary><span>What’s included and not included</span></summary><div class="scope-cols"><div><h4>Included</h4><ul class="inc">${pkg.inclusions[n].map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div><div><h4>Not included</h4><ul class="exc">${pkg.exclusions[n].map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></details>` : "";
 const badgeSrc = (n) => "/studio/img/badges/" + n.toLowerCase().replace(/\s+/g, "-") + ".webp";
 const badge = (n, cls = "tier-badge") => existsSync(join(studio, badgeSrc(n).replace("/studio/", ""))) ? `<img class="${cls}" src="${badgeSrc(n)}" alt="" width="240" height="240" loading="lazy">` : "";
 const was = (p, std) => std ? `<span class="was">Usually ${p.startsWith("From") ? "from " : ""}<s>${std}${p.includes("/ month") ? " / month" : ""}</s> · save 15%</span>` : "";
-const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d, std]) => `<article class="price-card has-badge">${badge(n)}<h3>${n}</h3><strong>${p}</strong>${was(p, std)}<p>${d}</p><a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
+const offerBanner = (sub = "Taken off every once-off package and monthly plan. No code needed.") => `<div class="offer-banner" role="note"><div class="offer-num"><span>15</span><i>%<br>OFF</i></div><div class="offer-copy"><p class="offer-kicker">LAUNCH OFFER</p><p class="offer-head">Your first job is 15% off.</p><p class="offer-sub">${sub}</p></div><svg class="offer-stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="44"/><path id="ob-arc" d="M60 60m-49 0a49 49 0 1 1 98 0a49 49 0 1 1-98 0" fill="none" stroke="none"/><text><textPath href="#ob-arc">SAVE 15% · FIRST JOB · SAVE 15% · FIRST JOB ·</textPath></text><text x="60" y="68" text-anchor="middle" class="ob-big">15%</text></svg></div>`;
+const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d, std]) => `<article class="price-card has-badge has-scope">${badge(n)}<h3>${n}</h3><strong>${p}</strong>${was(p, std)}<p>${d}</p>${scope(n)}<a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
 const faqBlock = (list) => `<div class="faq-list">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 const faqSchema = (list) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: list.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 const steps = `<div class="tape" aria-hidden="true"><span>0</span><span>12</span><span>24</span><span>36</span><span>48 H</span></div><ol class="steps"><li><span>1</span><h3>Send the drawings</h3><p>Upload plans and tell us your trade and deadline.</p></li><li><span>2</span><h3>Confirm the scope</h3><p>We check the drawings and agree a fixed fee and turnaround.</p></li><li><span>3</span><h3>Measure and price</h3><p>We mark up quantities and price them with agreed rates.</p></li><li><span>4</span><h3>Review and send</h3><p>Check the markup and estimate, then send your quote.</p></li></ol>`;
@@ -103,7 +108,7 @@ const statBand = `<div class="stat-band shell"><div><strong>48 h</strong><span>E
 const quickQuote = `<form class="quick-quote" action="/get-quote" method="get"><p class="kicker">NEED A PRICE FAST?</p><h2>Get a fixed fee.</h2>
 <label>Trade<select name="trade" required><option value="">Choose a trade</option>${trades.map((t) => `<option value="${t.slug}">${t.name}</option>`).join("")}</select></label>
 <label>Package<select name="package"><option value="">Not sure</option>${onceOff.map(([n]) => `<option>${n}</option>`).join("")}<option value="monthly">Monthly plan</option></select></label>
-<button class="button" type="submit">Continue to your plans</button><p class="caption">Next step: attach drawings. Preview only, nothing is sent.</p></form>`;
+<button class="button" type="submit">Continue to your plans</button><p class="caption">Next step: attach your drawings and send.</p></form>`;
 
 const reviews = (list) => `<section class="reviews-wrap" aria-labelledby="rev-h"><div class="shell content"><div class="section-head"><div><p class="kicker">CLIENT REVIEWS</p><h2 id="rev-h">What trades say.</h2></div><p class="placeholder-flag">Placeholder content: swap in real reviews before launch</p></div>
 <div class="review-grid">${list.map(([n, r, q]) => `<figure class="review placeholder"><span class="ph-tag">PLACEHOLDER</span><blockquote>${q}</blockquote><figcaption><strong>${n}</strong><span>${r}</span></figcaption></figure>`).join("")}</div></div></section>`;
@@ -199,6 +204,7 @@ out["pricing.html"] = page({ path: "/pricing", active: "pricing", title: "Pricin
   schema: [crumbSchema([["/", "Home"], ["/pricing", "Pricing"]])],
   body: `${pageHero({ kicker: "PRICING", h1: "Fixed fees. No surprises.", lead: "Choose a once-off package or a monthly plan. We confirm the fee before any work starts.", image: "hero-2", cta: false })}
 ${crumbs([["/", "Home"], ["/pricing", "Pricing"]])}
+<section class="shell content offer-wrap">${offerBanner()}</section>
 <section class="shell content"><div class="section-head"><div><p class="kicker">ONCE-OFF PACKAGES</p><h2>Price a single job.</h2></div><span class="offer">15% off your first job</span></div>${priceCards(onceOff)}<p class="caption">Prices include the 15% first-job offer. All prices in AUD, ex GST.</p></section>
 <section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">MONTHLY PLANS</p><h2>For trades that quote every week.</h2></div><span class="offer">15% off launch pricing</span></div>${priceCards(monthly)}<p class="caption">Monthly fees include 15% launch pricing. All prices in AUD, ex GST.</p></div></section>
 <section class="shell content faq-wrap"><div><p class="kicker">PRICING QUESTIONS</p><h2>Good to know.</h2></div>${faqBlock(faqs.filter(([q]) => /package|revised|Is the fee|rates/.test(q)))}</section>
@@ -234,7 +240,7 @@ out["get-quote.html"] = page({ path: "/get-quote", active: "", title: "Get a Quo
   schema: [crumbSchema([["/", "Home"], ["/get-quote", "Get a quote"]])],
   body: `${pageHero({ kicker: "GET A QUOTE", h1: "Send your plans.", lead: "Tell us about the job and attach the drawings. We reply with a fixed fee and turnaround before any work starts.", image: "contact", cta: false })}
 ${crumbs([["/", "Home"], ["/get-quote", "Get a quote"]])}
-<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2><div class="mail-card"><p class="kicker">FASTEST WAY TODAY</p><p>Email your drawings, trade and deadline to</p><a class="mail-link" href="${MAILTO}">${EMAIL}</a><p class="mail-or">Or call or text <a href="${TEL}">${PHONE}</a></p><p class="caption">We reply with a fixed fee and turnaround. The form below is still a preview and doesn’t send.</p></div>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 15% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
+<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2><div class="mail-card"><p class="kicker">PREFER EMAIL?</p><p>Email your drawings, trade and deadline to</p><a class="mail-link" href="${MAILTO}">${EMAIL}</a><p class="mail-or">Or call or text <a href="${TEL}">${PHONE}</a></p><p class="caption">Or use the form below to attach your drawings. We reply with a fixed fee and turnaround.</p></div>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 15% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
 
 // ---- Concrete cost calculator ----
 {

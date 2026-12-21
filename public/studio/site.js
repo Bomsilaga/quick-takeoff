@@ -46,3 +46,5 @@ const cards=document.querySelectorAll(".service-grid article");if(!cards.length|
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-drawn");io.unobserve(e.target);}}),{threshold:.5});
 cards.forEach(c=>io.observe(c));
 })();
+// Pricing cards: clicking anywhere on a card (except its buttons and links) opens what's included and not included.
+document.addEventListener("click",e=>{const card=e.target.closest(".has-scope");if(!card||e.target.closest("a,button,summary,details,input,select,label"))return;const d=card.querySelector("details.scope");if(d)d.open=!d.open;});

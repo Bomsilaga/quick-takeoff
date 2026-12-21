@@ -27,7 +27,10 @@ function pricing(mode){
     const list=document.createElement("ul");list.className="card-inclusions";
     list.replaceChildren(...inclusions[name].map(value=>{const row=document.createElement("li");row.textContent=value;return row;}));
     const preview=document.createElement("button");preview.type="button";preview.textContent="Preview package";preview.addEventListener("click",()=>quote("",name));
-    card.replaceChildren(badge,title,price,was,scopeFit,heading,list,preview);
+    const out=document.createElement("details");out.className="scope scope-exc";const sum=document.createElement("summary");const sl=document.createElement("span");sl.textContent="What’s not included";sum.append(sl);
+    const ex=document.createElement("ul");ex.className="exc";ex.replaceChildren(...(exclusions[name]||[]).map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));out.append(sum,ex);
+    card.classList.add("has-scope");
+    card.replaceChildren(badge,title,price,was,scopeFit,heading,list,out,preview);
     return card;
   }));
 }

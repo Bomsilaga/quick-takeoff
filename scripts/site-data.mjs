@@ -99,7 +99,7 @@ export const faqs = [
   ["Do you visit the site?", "No. We work from drawings. Anything that needs a site check, such as access, existing conditions or substrate, is listed as an assumption or a question for the builder."],
   ["Can you price more than one trade on a job?", "Yes. Each trade is priced as its own package so the quantities and quote stay clean. We can agree a combined fee for related finishing trades."],
   ["Is the fee for construction work?", "No. Our fee is for estimating and takeoff services only. Your quote to the builder is your own price."],
-  ["Can I send plans or make a payment here?", "Not yet. The request form checks your details and files, but in this preview nothing is saved or sent and no payment is taken."],
+  ["Can I send plans or make a payment here?", "You can send plans with the quote request form, by email to contact@quicktakeoff.com.au, or by calling 0468 603 515. We reply with a fixed fee and turnaround. No payment is taken online, and nothing is charged until you accept the fee."],
 ];
 
 // How each trade is priced: which package a job usually falls into, what moves our fee,

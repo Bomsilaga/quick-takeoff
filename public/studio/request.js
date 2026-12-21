@@ -1,5 +1,6 @@
 (()=>{
 const form=document.getElementById("request-form");if(!form)return;
+if(form.elements.t)form.elements.t.value=String(Date.now());
 const tradeSel=document.getElementById("req-trade"),status=document.getElementById("request-status");
 for(const [id,name] of trades)tradeSel.add(new Option(name,id));tradeSel.add(new Option("Other single trade","other"));
 // Keep the trade chosen anywhere on the page in step with the request form.
@@ -21,11 +22,11 @@ form.addEventListener("submit",async e=>{
   const local={};for(const n of ["name","business","email","phone","trade"])if(!form.elements[n].value.trim())local[n]="Required.";
   const files=[...form.elements.plans.files];if(!files.length)local.plans="Attach at least one drawing.";else if(files.length>3)local.plans="Attach no more than three files.";else if(files.reduce((a,f)=>a+f.size,0)>3*1024*1024)local.plans="The combined size must be 3 MB or less.";
   if(Object.keys(local).length){for(const [k,v] of Object.entries(local))mark(k,v);status.textContent="Check the highlighted fields.";status.classList.add("bad");form.querySelector("[aria-invalid]")?.focus();return;}
-  const btn=form.querySelector("button[type=submit]");btn.disabled=true;status.textContent="Checking your request…";
+  const btn=form.querySelector("button[type=submit]");btn.disabled=true;status.textContent="Sending your request…";
   try{
     const r=await fetch("/api/quote-request",{method:"POST",body:new FormData(form)});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){status.textContent=(j.message||"Request checked.")+" For a real fee, email your plans to contact@quicktakeoff.com.au.";status.classList.add("good");}
+    if(r.ok&&j.ok){status.textContent=j.message||"Thanks, your request is in.";status.classList.add("good");form.reset();form.elements.t.value=String(Date.now());}
     else{if(j.fields)for(const [k,v] of Object.entries(j.fields))mark(k,v);status.textContent=j.message||"Something went wrong. Try again.";status.classList.add("bad");}
   }catch{status.textContent="Couldn’t reach the server. Check your connection and try again.";status.classList.add("bad");}
   finally{btn.disabled=false;}
