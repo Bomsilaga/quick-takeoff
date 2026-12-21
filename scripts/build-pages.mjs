@@ -73,7 +73,10 @@ const ctaBand = (h = "Ready to price a job?", sub = "Send the drawings. We’ll 
 const serviceCards = (list) => `<div class="card-grid">${list.map((s) => { const im = img(s.img); return `<a class="photo-card" href="/services/${s.slug}"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="360" loading="lazy"><span><strong>${s.name}</strong><small>${s.short}</small><em>Learn more →</em></span></a>`; }).join("")}</div>`;
 const tradeCards = (list) => `<div class="trade-grid">${list.map((t) => `<a class="trade" href="/trades/${t.slug}"><img width="640" height="400" loading="lazy" src="${tradeImg(t)}" alt=""><span><strong>${t.name}</strong><small>${t.short}</small></span></a>`).join("")}</div>`;
 const checks = (items) => `<ul class="checks dark-ink">${items.map((p) => `<li>${p}</li>`).join("")}</ul>`;
-const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d]) => `<article class="price-card"><h3>${n}</h3><strong>${p}</strong><p>${d}</p><a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
+const badgeSrc = (n) => "/studio/img/badges/" + n.toLowerCase().replace(/\s+/g, "-") + ".webp";
+const badge = (n, cls = "tier-badge") => existsSync(join(studio, badgeSrc(n).replace("/studio/", ""))) ? `<img class="${cls}" src="${badgeSrc(n)}" alt="" width="240" height="240" loading="lazy">` : "";
+const was = (p, std) => std ? `<span class="was">Usually ${p.startsWith("From") ? "from " : ""}<s>${std}${p.includes("/ month") ? " / month" : ""}</s> · save 15%</span>` : "";
+const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d, std]) => `<article class="price-card has-badge">${badge(n)}<h3>${n}</h3><strong>${p}</strong>${was(p, std)}<p>${d}</p><a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
 const faqBlock = (list) => `<div class="faq-list">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 const faqSchema = (list) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: list.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 const steps = `<div class="tape" aria-hidden="true"><span>0</span><span>12</span><span>24</span><span>36</span><span>48 H</span></div><ol class="steps"><li><span>1</span><h3>Send the drawings</h3><p>Upload plans and tell us your trade and deadline.</p></li><li><span>2</span><h3>Confirm the scope</h3><p>We check the drawings and agree a fixed fee and turnaround.</p></li><li><span>3</span><h3>Measure and price</h3><p>We mark up quantities and price them with agreed rates.</p></li><li><span>4</span><h3>Review and send</h3><p>Check the markup and estimate, then send your quote.</p></li></ol>`;
@@ -82,8 +85,8 @@ const steps = `<div class="tape" aria-hidden="true"><span>0</span><span>12</span
 const tradePriced = (t) => { const tp = tradePricing[t.slug]; return `<section class="priced" id="pricing" aria-labelledby="priced-h"><div class="shell content">
 <div class="section-head"><div><p class="kicker">HOW IT’S PRICED</p><h2 id="priced-h">How ${t.name.toLowerCase()} is priced.</h2></div><p class="body-copy">Two prices matter: our fixed fee to measure the job, and the price you send the builder. Here’s how both work for ${t.name.toLowerCase()}.</p></div>
 <h3 class="priced-sub"><span>01</span> Our fee for the takeoff</h3>
-<div class="fee-grid">${onceOff.map(([n, p], i) => `<article class="fee-card"><p class="fee-size">${n}</p><strong>${p}</strong><p>${tp.sizes[i]}</p><a class="line" href="/get-quote?trade=${t.slug}&amp;package=${n}">Choose ${n} →</a></article>`).join("")}</div>
-<div class="drivers"><p class="kicker">WHAT MOVES THE FEE</p><ul>${tp.drivers.map((d) => `<li>${d}</li>`).join("")}</ul><p class="caption">Prices in AUD, ex GST, with the 10% first-job offer. Large jobs get a fixed fee after we review the drawings.</p></div>
+<div class="fee-grid">${onceOff.map(([n, p, , std], i) => `<article class="fee-card has-badge">${badge(n)}<p class="fee-size">${n}</p><strong>${p}</strong>${was(p, std)}<p>${tp.sizes[i]}</p><a class="line" href="/get-quote?trade=${t.slug}&amp;package=${n}">Choose ${n} →</a></article>`).join("")}</div>
+<div class="drivers"><p class="kicker">WHAT MOVES THE FEE</p><ul>${tp.drivers.map((d) => `<li>${d}</li>`).join("")}</ul><p class="caption">Prices in AUD, ex GST, with the 15% first-job offer. Large jobs get a fixed fee after we review the drawings.</p></div>
 <h3 class="priced-sub"><span>02</span> Your price to the builder</h3>
 <div class="buildup"><table><caption class="sr">How a ${t.name.toLowerCase()} estimate is built</caption><thead><tr><th scope="col">Measured item</th><th scope="col">Unit</th><th scope="col">Your rate covers</th></tr></thead><tbody>
 ${tp.buildup.map(([a, u, c]) => `<tr><th scope="row">${a}</th><td>${u}</td><td>${c}</td></tr>`).join("")}
@@ -91,7 +94,7 @@ ${tp.buildup.map(([a, u, c]) => `<tr><th scope="row">${a}</th><td>${u}</td><td>$
 <p class="caption">Use your own rate card, or we add labelled benchmark allowances for you to check. Every number stays editable.</p></div>
 </div></section>`; };
 
-const statBand = `<div class="stat-band shell"><div><strong>48 h</strong><span>Eligible small jobs</span></div><div><strong>9</strong><span>Trades covered</span></div><div><strong>A$175.50</strong><span>Fixed fees from, ex GST</span></div><div><strong>8</strong><span>States and territories</span></div></div>`;
+const statBand = `<div class="stat-band shell"><div><strong>48 h</strong><span>Eligible small jobs</span></div><div><strong>9</strong><span>Trades covered</span></div><div><strong>A$165.75</strong><span>Fixed fees from, ex GST</span></div><div><strong>8</strong><span>States and territories</span></div></div>`;
 
 const quickQuote = `<form class="quick-quote" action="/get-quote" method="get"><p class="kicker">NEED A PRICE FAST?</p><h2>Get a fixed fee.</h2>
 <label>Trade<select name="trade" required><option value="">Choose a trade</option>${trades.map((t) => `<option value="${t.slug}">${t.name}</option>`).join("")}</select></label>
@@ -107,7 +110,7 @@ const out = {};
 
 // ---- Services ----
 out["services.html"] = page({ path: "/services", active: "services", title: "Estimating Services for Australian Trades | Quick Takeoff",
-  description: "Quantity takeoffs, trade estimating, tender pricing and builder-ready quotes for Australian subcontractors. Fixed fees from A$175.50 ex GST, editable Excel files.",
+  description: "Quantity takeoffs, trade estimating, tender pricing and builder-ready quotes for Australian subcontractors. Fixed fees from A$165.75 ex GST, editable Excel files.",
   schema: [crumbSchema([["/", "Home"], ["/services", "Services"]]), faqSchema(serviceFaqs), { "@context": "https://schema.org", "@type": "ItemList", name: "Quick Takeoff services", itemListElement: services.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: ORIGIN + "/services/" + x.slug, name: x.name })) }],
   body: `<section class="page-hero svc-hero"><div class="page-hero-bg" style="background-image:url('${img("hero-4").src}')" role="img" aria-label="${esc(img("hero-4").alt)}"></div><div class="shell page-hero-inner svc-hero-grid"><div><p class="kicker">ESTIMATING SERVICES</p><h1>Every estimate a trade needs.</h1><p class="lead">From the first measured square metre to a quote in your branding. Order one service or the whole job, at a fixed fee agreed before we start.</p><div class="actions"><a class="button" href="/samples">See sample files</a><a class="line" href="#all-services">Browse services</a></div></div>${quickQuote}</div></section>
 ${statBand}
@@ -131,7 +134,7 @@ ${ctaBand("Not sure which service you need?", "Send the drawings with a short no
 for (const s of services) {
   const others = services.filter((x) => x !== s);
   const im = img(s.img);
-  out["services/" + s.slug + ".html"] = page({ path: "/services/" + s.slug, active: "services", title: `${s.name} Services Australia | Quick Takeoff`, description: `${s.intro} Fixed fees from A$175.50 ex GST.`, ogImage: im.src,
+  out["services/" + s.slug + ".html"] = page({ path: "/services/" + s.slug, active: "services", title: `${s.name} Services Australia | Quick Takeoff`, description: `${s.intro} Fixed fees from A$165.75 ex GST.`, ogImage: im.src,
     schema: [crumbSchema([["/", "Home"], ["/services", "Services"], ["/services/" + s.slug, s.name]]), { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.intro, areaServed: "AU", provider: { "@type": "ProfessionalService", name: "Quick Takeoff", url: ORIGIN } }],
     body: `${pageHero({ kicker: "SERVICES", h1: s.name + ".", lead: s.intro, image: s.img })}
 ${crumbs([["/", "Home"], ["/services", "Services"], ["/services/" + s.slug, s.name]])}
@@ -158,7 +161,7 @@ for (const t of trades) {
     body: `<section class="page-hero"><div class="page-hero-bg" style="background-image:url('${tradeImg(t)}')" role="img" aria-label="${esc(t.name)} work"></div><div class="shell page-hero-inner">${target}<p class="kicker">TRADE ESTIMATING</p><h1>${t.name} estimating.</h1><p class="lead">${t.intro}</p><div class="actions"><a class="button" href="/get-quote?trade=${t.slug}">Price a ${t.name.toLowerCase()} job</a><a class="line" href="#pricing">How it’s priced</a></div></div></section>
 ${crumbs([["/", "Home"], ["/trades", "Trades"], ["/trades/" + t.slug, t.name]])}
 <section class="shell content split"><div><p class="kicker">WHAT WE MEASURE</p><h2>Measured the way you price.</h2>${checks(t.measures)}<dl class="facts"><div><dt>Units</dt><dd>${t.units}</dd></div><div><dt>Typical jobs</dt><dd>${t.jobs}</dd></div><div><dt>Turnaround</dt><dd>48 hours for eligible small jobs</dd></div></dl></div>
-<aside class="side-card"><p class="kicker">FIXED FEES</p><h3>${t.name} packages</h3><ul class="mini-prices">${onceOff.map(([n, p]) => `<li><span>${n}</span><strong>${p}</strong></li>`).join("")}</ul><p class="caption">Prices ex GST and include the 10% first-job offer.</p><a class="button" href="/get-quote?trade=${t.slug}">Get a fixed fee</a><a class="line side-jump" href="#pricing">How ${t.name.toLowerCase()} is priced ↓</a></aside></section>
+<aside class="side-card"><p class="kicker">FIXED FEES</p><h3>${t.name} packages</h3><ul class="mini-prices">${onceOff.map(([n, p, , std]) => `<li><span>${n}</span><strong><s>${std}</s> ${p}</strong></li>`).join("")}</ul><p class="caption">Prices ex GST and include the 15% first-job offer.</p><a class="button" href="/get-quote?trade=${t.slug}">Get a fixed fee</a><a class="line side-jump" href="#pricing">How ${t.name.toLowerCase()} is priced ↓</a></aside></section>
 ${tradePriced(t)}
 ${t.slug === "concrete" ? calcBand : ""}
 <section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">WHAT YOU GET</p><h2>Every ${t.name.toLowerCase()} estimate includes.</h2></div></div>${checks(["Marked-up drawings showing every measured item", "Quantity schedule in Excel", "Editable estimate using your rates or labelled allowances", "Quote in your branding with inclusions and exclusions", "Questions for the builder before you lock in the price"])}</div></section>
@@ -188,12 +191,12 @@ ${crumbs([["/", "Home"], ["/about", "About"]])}
 ${ctaBand()}` }); }
 
 // ---- Pricing ----
-out["pricing.html"] = page({ path: "/pricing", active: "pricing", title: "Pricing | Fixed-Fee Takeoffs from A$175.50 | Quick Takeoff", description: "Fixed-fee trade takeoffs and estimates from A$175.50 ex GST, plus monthly plans for busy trades. 10% off your first job.",
+out["pricing.html"] = page({ path: "/pricing", active: "pricing", title: "Pricing | Fixed-Fee Takeoffs from A$165.75 | Quick Takeoff", description: "Fixed-fee trade takeoffs and estimates from A$165.75 ex GST, plus monthly plans for busy trades. 15% off your first job.",
   schema: [crumbSchema([["/", "Home"], ["/pricing", "Pricing"]])],
   body: `${pageHero({ kicker: "PRICING", h1: "Fixed fees. No surprises.", lead: "Choose a once-off package or a monthly plan. We confirm the fee before any work starts.", image: "hero-2", cta: false })}
 ${crumbs([["/", "Home"], ["/pricing", "Pricing"]])}
-<section class="shell content"><div class="section-head"><div><p class="kicker">ONCE-OFF PACKAGES</p><h2>Price a single job.</h2></div><span class="offer">10% off your first job</span></div>${priceCards(onceOff)}<p class="caption">Prices include the 10% first-job offer. All prices in AUD, ex GST.</p></section>
-<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">MONTHLY PLANS</p><h2>For trades that quote every week.</h2></div></div>${priceCards(monthly)}</div></section>
+<section class="shell content"><div class="section-head"><div><p class="kicker">ONCE-OFF PACKAGES</p><h2>Price a single job.</h2></div><span class="offer">15% off your first job</span></div>${priceCards(onceOff)}<p class="caption">Prices include the 15% first-job offer. All prices in AUD, ex GST.</p></section>
+<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">MONTHLY PLANS</p><h2>For trades that quote every week.</h2></div><span class="offer">15% off launch pricing</span></div>${priceCards(monthly)}<p class="caption">Monthly fees include 15% launch pricing. All prices in AUD, ex GST.</p></div></section>
 <section class="shell content faq-wrap"><div><p class="kicker">PRICING QUESTIONS</p><h2>Good to know.</h2></div>${faqBlock(faqs.filter(([q]) => /package|revised|Is the fee|rates/.test(q)))}</section>
 ${ctaBand()}` });
 
@@ -227,7 +230,7 @@ out["get-quote.html"] = page({ path: "/get-quote", active: "", title: "Get a Quo
   schema: [crumbSchema([["/", "Home"], ["/get-quote", "Get a quote"]])],
   body: `${pageHero({ kicker: "GET A QUOTE", h1: "Send your plans.", lead: "Tell us about the job and attach the drawings. We reply with a fixed fee and turnaround before any work starts.", image: "contact", cta: false })}
 ${crumbs([["/", "Home"], ["/get-quote", "Get a quote"]])}
-<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 10% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
+<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 15% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
 
 // ---- Concrete cost calculator ----
 {

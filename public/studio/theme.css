@@ -366,3 +366,17 @@ output{background:var(--paper-2);color:var(--ink);border-radius:2px;font-family:
 .calc-band .button{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media(max-width:980px){.calc{grid-template-columns:1fr}.calc-side{position:static}.method{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.calc-form{padding:4px 14px 18px;box-shadow:5px 5px 0 var(--ink)}.seg-3{grid-template-columns:1fr}.seg-5{grid-template-columns:repeat(3,1fr)}.area-input input{font-size:2.6rem}.incl-grid,.method{grid-template-columns:1fr}.calc-result{padding:18px 14px;box-shadow:6px 6px 0 var(--hivis)}.calc-breakdown td:nth-child(3),.calc-breakdown th:nth-child(3){display:none}.calc-band-row{grid-template-columns:1fr}.calc-band-icon{display:none}.mini-seg{grid-template-columns:1fr}}
+
+/* ---- Tier badges and the 15% offer ---- */
+.has-badge{position:relative;overflow:visible}
+.tier-badge{position:absolute;top:-26px;right:-18px;width:112px;height:112px;transform:rotate(9deg);filter:drop-shadow(3px 4px 0 #0f1f3326);pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.4);z-index:2}
+.has-badge:hover .tier-badge{transform:rotate(0) scale(1.06)}
+.price-card.has-badge h3,.price-card.has-badge>strong,.fee-card.has-badge .fee-size{padding-right:84px}
+.fee-card .tier-badge{width:92px;height:92px;top:-22px;right:-14px}
+.was{display:block;font-family:var(--mono);font-size:.78rem;letter-spacing:.02em;color:var(--sub);margin:-.2rem 0 .7rem}
+.was s{text-decoration-color:var(--hivis-deep);text-decoration-thickness:2px}
+.fee-card .was{margin:-.1rem 0 .1rem}
+.mini-prices s{font-family:var(--mono);font-size:.78em;font-weight:400;color:var(--sub);margin-right:.35rem;text-decoration-color:var(--hivis-deep)}
+@media(prefers-reduced-motion:no-preference){.tier-badge{animation:stamp .5s cubic-bezier(.2,.9,.3,1.3) both}.price-grid>*:nth-child(2) .tier-badge,.fee-grid>*:nth-child(2) .tier-badge{animation-delay:.08s}.price-grid>*:nth-child(3) .tier-badge,.fee-grid>*:nth-child(3) .tier-badge{animation-delay:.16s}}
+@keyframes stamp{from{transform:rotate(-20deg) scale(1.6);opacity:0}to{transform:rotate(9deg) scale(1);opacity:1}}
+@media(max-width:640px){.tier-badge,.fee-card .tier-badge{width:84px;height:84px;top:-16px;right:4px}.price-card.has-badge h3,.price-card.has-badge>strong,.fee-card.has-badge .fee-size{padding-right:76px}}

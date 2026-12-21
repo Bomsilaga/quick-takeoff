@@ -16,8 +16,10 @@ const tradeSlug={fitout:"fit-out",plaster:"plastering",render:"render-cladding"}
 document.querySelector("#trade-grid").replaceChildren(...trades.map(([id,n,d])=>{const a=document.createElement("a");a.className="trade";a.href="/trades/"+(tradeSlug[id]||id);a.innerHTML='<img width="640" height="400" loading="lazy" src="/studio/img/'+id+'.webp" alt=""><span><strong>'+n+'</strong><small>'+d+'</small><em>Scope &amp; pricing →</em></span>';return a;}));
 function pricing(mode){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
-  document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([name,fee,fit])=>{
-    const card=document.createElement("article");card.className="price-card";
+  document.querySelector("#price-grid").replaceChildren(...fees[mode].map(([name,fee,fit,std])=>{
+    const card=document.createElement("article");card.className="price-card has-badge";
+    const badge=document.createElement("img");badge.className="tier-badge";badge.src="/studio/img/badges/"+name.toLowerCase().replace(/\s+/g,"-")+".webp";badge.alt="";badge.width=240;badge.height=240;badge.loading="lazy";
+    const was=document.createElement("span");was.className="was";if(std){const s=document.createElement("s");s.textContent=std+(mode==="monthly"?" / month":"");was.append(/^From/.test(fee)?"Usually from ":"Usually ",s," · save 15%");}
     const title=document.createElement("h3");title.textContent=name;
     const price=document.createElement("strong");price.textContent=fee;
     const scopeFit=document.createElement("p");scopeFit.textContent=fit;
@@ -25,7 +27,7 @@ function pricing(mode){
     const list=document.createElement("ul");list.className="card-inclusions";
     list.replaceChildren(...inclusions[name].map(value=>{const row=document.createElement("li");row.textContent=value;return row;}));
     const preview=document.createElement("button");preview.type="button";preview.textContent="Preview package";preview.addEventListener("click",()=>quote("",name));
-    card.replaceChildren(title,price,scopeFit,heading,list,preview);
+    card.replaceChildren(badge,title,price,was,scopeFit,heading,list,preview);
     return card;
   }));
 }

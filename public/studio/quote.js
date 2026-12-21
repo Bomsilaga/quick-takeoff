@@ -15,7 +15,7 @@ function renderQuote(){
  sel("item-name").textContent=f?f[0]:p.value==="not-sure"?"Custom estimating scope":"Package not selected";
  sel("item-fee").textContent=ready?f[1]:"To be confirmed";
  sel("total-fee").textContent=ready?f[1]:"To be confirmed";
- sel("fee-note").textContent=!f?"Select a package or request a scope review.":large?(first.checked?"First-job pricing starts at A$715.50 ex GST, subject to scope review.":"Large scopes need a drawing review. Eligible first jobs start at A$715.50 ex GST."):once?first.checked?"First-job offer applied. Based on the published package scope.":"Published first-job price: "+f[1]+" ex GST. Returning-customer pricing is confirmed after scope review.": "Monthly plan fee shown per month. No subscription is started here.";
+ sel("fee-note").textContent=!f?"Select a package or request a scope review.":large?(first.checked?"First-job pricing starts at A$675.75 ex GST, subject to scope review.":"Large scopes need a drawing review. Eligible first jobs start at A$675.75 ex GST."):once?first.checked?"First-job offer applied. Based on the published package scope.":"Published first-job price: "+f[1]+" ex GST. Returning-customer pricing is confirmed after scope review.": "Monthly plan fee shown per month. No subscription is started here.";
  sel("quote-coverage").hidden=!f;
  sel("written-fit").textContent=f?f[2]:"";
  sel("written-trade").textContent=t.value&&scope[t.value]?"Trade scope: "+scope[t.value]:"";

@@ -72,7 +72,7 @@ Import this directory as a new Next.js project; the build command is **npm run b
 
 Copy .env.example to .env.local to configure phone, WhatsApp, email and the ABN. WhatsApp expects international digits, for example the Australian country prefix 61 without the plus sign or mobile leading zero. The number is public business information, not a secret. If no phone number has been provided, there is no clickable phone or WhatsApp link. Set the proposed email only after the mailbox exists.
 
-Edit the pricing, offer and trade copy in lib/catalog.ts and components/PricingSection.tsx. The displayed launch fees are 10% below the previous preview prices on all six packages and retainers. Confirm GST status, retainer inclusions, promised turnaround and all trading details before opening live enquiries. “Recommended” is an editorial label, not a claim about sales. Update the amber/slate palette and global styling in app/globals.css.
+Edit the pricing, offer and trade copy in lib/catalog.ts and components/PricingSection.tsx. The displayed launch fees are 15% below the standard prices (A$195, A$395, A$795 once-off; A$690, A$1,490, A$2,800 monthly) on all six packages and retainers. Confirm GST status, retainer inclusions, promised turnaround and all trading details before opening live enquiries. “Recommended” is an editorial label, not a claim about sales. Update the amber/slate palette and global styling in app/globals.css.
 
 ## Before accepting real plans
 
