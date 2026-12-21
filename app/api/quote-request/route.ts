@@ -48,7 +48,11 @@ export async function POST(request:Request){
     if(limited(request))return json({ok:false,message:"Too many requests from this connection. Email "+CONTACT+" instead."},429);
     if(!mailConfigured())return json({ok:false,message:"Online requests aren’t switched on yet. Email your plans to "+CONTACT+" or call 0468 603 515."},503);
     try{await sendQuoteRequest(form);}
-    catch{return json({ok:false,message:"We couldn’t send your request just now. Email your plans to "+CONTACT+" or call 0468 603 515."},502);}
+    catch(err){
+      // Log only the failure reason (code, SMTP command and server reply), never credentials.
+      const e=err as {code?:string;command?:string;responseCode?:number;response?:string;message?:string};
+      console.error("quote-request mail failed",JSON.stringify({code:e.code,command:e.command,responseCode:e.responseCode,response:e.response?.slice(0,200),message:e.message?.slice(0,200)}));
+      return json({ok:false,message:"We couldn’t send your request just now. Email your plans to "+CONTACT+" or call 0468 603 515."},502);}
     return json({ok:true,filesSent:count,message:SENT},200);
   }catch{
     return json({ok:false,message:"The form could not be read. Check the files and try again."},400);

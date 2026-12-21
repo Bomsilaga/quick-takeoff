@@ -32,6 +32,7 @@ export async function sendQuoteRequest(form: FormData) {
     port: Number(process.env.SMTP_PORT) || 465,
     secure: (Number(process.env.SMTP_PORT) || 465) === 465,
     auth: { user, pass: process.env.SMTP_PASS! },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,
   });
 
   const trade = label(tradeOptions, get("trade"));
