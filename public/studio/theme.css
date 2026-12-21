@@ -525,3 +525,13 @@ output{background:var(--paper-2);color:var(--ink);border-radius:2px;font-family:
 .plans-or{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;color:var(--hivis-deep)}
 .plans-or::before,.plans-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .plans-box .caption{margin:0}
+
+/* Wide layout: use more of large screens */
+.shell{width:min(1640px,calc(100% - clamp(2rem,6vw,7rem)))}
+@media(min-width:1400px){
+  .process-track,.process-wrap .tools{max-width:1400px}
+  .studio-home .included .checks{max-width:1200px}
+  .studio-home .faq-list{max-width:1100px}
+  .process-head,.studio-home .included>div:first-child{max-width:860px}
+}
+@media(min-width:1700px){html{font-size:106.25%}}
