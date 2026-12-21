@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { tradeOptions } from "./catalog";
-import { intakeOptions } from "./intake";
+import { chosenFiles, intakeOptions } from "./intake";
 
 // Quote requests are emailed through the business mailbox (Hostinger SMTP).
 // Set these in Vercel → Project → Settings → Environment Variables:
@@ -38,13 +38,15 @@ export async function sendQuoteRequest(form: FormData) {
   const size = label(intakeOptions.jobSize, get("jobSize"));
   const kind = label(intakeOptions.packageType, get("packageType"));
   const turnaround = label(intakeOptions.turnaround, get("turnaround"));
-  const plans = form.getAll("plans").filter((f): f is File => f instanceof File);
+  const plans = chosenFiles(form);
+  const link = String(form.get("plansLink") ?? "").trim();
 
   const rows: [string, string][] = [
     ["Name", get("name")], ["Business", get("business")], ["Email", get("email")], ["Phone", get("phone")],
     ["Trade", trade], ["Package", kind], ["Job size", size], ["Turnaround", turnaround],
     ["Tender deadline", get("deadline") || "None given"], ["Use their rate card", get("rateCard") === "yes" ? "Yes" : "No"],
-    ["Drawings", plans.map((p, i) => safeName(p.name, i)).join(", ")],
+    ["Drawings", plans.length ? plans.map((p, i) => safeName(p.name, i)).join(", ") : "None attached"],
+    ["Plans link", link || "None given"],
   ];
   const text = [
     "New quote request from quicktakeoff.com.au", "",

@@ -20,7 +20,7 @@ function mark(name,msg){const el=form.elements[name];if(!el)return;const input=e
 form.addEventListener("submit",async e=>{
   e.preventDefault();clear();status.className="request-status";
   const local={};for(const n of ["name","business","email","phone","trade"])if(!form.elements[n].value.trim())local[n]="Required.";
-  const files=[...form.elements.plans.files];if(!files.length)local.plans="Attach at least one drawing.";else if(files.length>3)local.plans="Attach no more than three files.";else if(files.reduce((a,f)=>a+f.size,0)>3*1024*1024)local.plans="The combined size must be 3 MB or less.";
+  const files=[...form.elements.plans.files],link=form.elements.plansLink.value.trim();if(link&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(link))local.plansLink="Paste a full link starting with https://";if(!files.length){if(!link)local.plans="Upload your drawings or paste a link to them.";}else if(files.length>3)local.plans="Attach no more than three files.";else if(files.reduce((a,f)=>a+f.size,0)>3*1024*1024)local.plans="The combined size must be 3 MB or less.";
   if(Object.keys(local).length){for(const [k,v] of Object.entries(local))mark(k,v);status.textContent="Check the highlighted fields.";status.classList.add("bad");form.querySelector("[aria-invalid]")?.focus();return;}
   const btn=form.querySelector("button[type=submit]");btn.disabled=true;status.textContent="Sending your request…";
   try{
