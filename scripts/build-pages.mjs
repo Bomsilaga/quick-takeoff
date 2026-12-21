@@ -9,7 +9,9 @@ import { estimate, RATES, SITE_CLASSES, JOB_TYPES } from "../public/studio/calc-
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const studio = join(root, "public/studio");
-const ORIGIN = "https://quick-takeoff.vercel.app";
+const ORIGIN = "https://quicktakeoff.com.au";
+const EMAIL = "contact@quicktakeoff.com.au";
+const MAILTO = "mailto:contact@quicktakeoff.com.au?subject=Takeoff%20quote%20request";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // An image slot shows the generated file once it exists, otherwise its stand-in.
@@ -41,11 +43,11 @@ ${drop("trades", "Trades", "/trades", trades.map((t) => ["/trades/" + t.slug, t.
 export function footer() {
   const col = (h, items) => `<div><h2>${h}</h2><ul>${items.map(([href, l]) => `<li><a href="${href}">${l}</a></li>`).join("")}</ul></div>`;
   return `<!--FOOTER--><footer class="site-footer"><div class="shell foot-grid">
-<div class="foot-brand"><img class="logo" src="/studio/img/logo.webp" alt="Quick Takeoff" width="132" height="44"><p>Quantity takeoffs, editable estimates and builder-ready quotes for Australian trade subcontractors.</p><p class="foot-meta">Melbourne · Australia-wide</p><a class="button compact" href="/get-quote">Send your plans</a></div>
+<div class="foot-brand"><img class="logo" src="/studio/img/logo.webp" alt="Quick Takeoff" width="132" height="44"><p>Quantity takeoffs, editable estimates and builder-ready quotes for Australian trade subcontractors.</p><p class="foot-meta">Melbourne · Australia-wide</p><p class="foot-mail"><a href="${MAILTO}">${EMAIL}</a></p><a class="button compact" href="/get-quote">Send your plans</a></div>
 ${col("Company", [["/about", "About us"], ["/pricing", "Pricing"], ["/concrete-cost-calculator", "Concrete cost calculator"], ["/samples", "Samples"], ["/faq", "FAQ"], ["/service-areas", "Service areas"], ["/get-quote", "Get a quote"]])}
 ${col("Services", [...services.map((s) => ["/services/" + s.slug, s.name]), ["/services", "All services"]])}
 ${col("Trades", [...trades.map((t) => ["/trades/" + t.slug, t.name]), ["/trades", "All trades"]])}
-</div><div class="shell foot-base"><span>© Quick Takeoff</span><span>Design preview · No live enquiries</span></div></footer><!--/FOOTER-->`;
+</div><div class="shell foot-base"><span>© Quick Takeoff</span><span><a href="mailto:${EMAIL}">${EMAIL}</a></span></div></footer><!--/FOOTER-->`;
 }
 
 function page({ path, title, description, active, body, schema = [], scripts = [], modules = [], ogImage }) {
@@ -230,7 +232,7 @@ out["get-quote.html"] = page({ path: "/get-quote", active: "", title: "Get a Quo
   schema: [crumbSchema([["/", "Home"], ["/get-quote", "Get a quote"]])],
   body: `${pageHero({ kicker: "GET A QUOTE", h1: "Send your plans.", lead: "Tell us about the job and attach the drawings. We reply with a fixed fee and turnaround before any work starts.", image: "contact", cta: false })}
 ${crumbs([["/", "Home"], ["/get-quote", "Get a quote"]])}
-<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 15% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
+<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2><div class="mail-card"><p class="kicker">FASTEST WAY TODAY</p><p>Email your drawings, trade and deadline to</p><a class="mail-link" href="${MAILTO}">${EMAIL}</a><p class="caption">We reply with a fixed fee and turnaround. The form below is still a preview and doesn’t send.</p></div>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 15% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
 
 // ---- Concrete cost calculator ----
 {

@@ -25,7 +25,7 @@ form.addEventListener("submit",async e=>{
   try{
     const r=await fetch("/api/quote-request",{method:"POST",body:new FormData(form)});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){status.textContent=j.message||"Request checked.";status.classList.add("good");}
+    if(r.ok&&j.ok){status.textContent=(j.message||"Request checked.")+" For a real fee, email your plans to contact@quicktakeoff.com.au.";status.classList.add("good");}
     else{if(j.fields)for(const [k,v] of Object.entries(j.fields))mark(k,v);status.textContent=j.message||"Something went wrong. Try again.";status.classList.add("bad");}
   }catch{status.textContent="Couldn’t reach the server. Check your connection and try again.";status.classList.add("bad");}
   finally{btn.disabled=false;}
