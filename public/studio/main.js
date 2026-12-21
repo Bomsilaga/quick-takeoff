@@ -39,4 +39,7 @@ const heroTrade=document.querySelector("#hero-trade"),heroPackage=document.query
 if(heroTrade&&heroPackage){
   for(const [,name] of trades)heroTrade.add(new Option(name,name));
   for(const [name,fee] of everyFee)heroPackage.add(new Option(name+" · "+fee,name));
+  const incBox=document.querySelector("#hero-inclusions"),incList=document.querySelector("#hero-inc-list"),incFit=document.querySelector("#hero-inc-fit");
+  const showInc=()=>{const f=everyFee.find(f=>f[0]===heroPackage.value);if(!incBox)return;incBox.hidden=!f;incFit.textContent=f?f[2]:"";incList.replaceChildren(...(f?inclusions[f[0]]:[]).map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));};
+  heroPackage.addEventListener("change",showInc);showInc();
 }
