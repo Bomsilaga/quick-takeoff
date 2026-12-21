@@ -388,3 +388,5 @@ output{background:var(--paper-2);color:var(--ink);border-radius:2px;font-family:
 .mail-card p{margin:0 0 .3rem}
 .mail-link{display:inline-block;font-family:var(--display);font-weight:900;font-size:clamp(1.5rem,3.2vw,2.1rem);text-transform:none;letter-spacing:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hivis);text-decoration-thickness:3px;text-underline-offset:4px;overflow-wrap:anywhere}
 .form-email{font-size:.92rem;color:var(--sub);margin:.4rem 0 .8rem}.form-email a{color:var(--hivis-deep);font-weight:650}
+.mail-or{margin:.5rem 0 .2rem;font-weight:600}.mail-or a{color:var(--hivis-deep);white-space:nowrap}
+.foot-base a[href^="tel:"],.foot-mail a[href^="tel:"]{white-space:nowrap}
