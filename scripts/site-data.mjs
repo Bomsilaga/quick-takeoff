@@ -79,14 +79,14 @@ export const areas = [
 ];
 
 export const onceOff = [
-  ["Small", "A$175.50", "One simple area with a clear plan set. Examples: a ground-level house slab, one bathroom, or eligible paint, tiling or flooring up to 150 m²."],
-  ["Medium", "A$355.50", "Several rooms, levels or drawing sheets in one trade. Examples: a duplex with differing layouts or a small commercial tenancy fit-out."],
-  ["Large", "From A$715.50", "Large or technically complex work. Examples: suspended slabs, basements, warehouses or larger multi-unit scopes. Fixed fee confirmed after review."],
+  ["Small", "A$165.75", "One simple area with a clear plan set. Examples: a ground-level house slab, one bathroom, or eligible paint, tiling or flooring up to 150 m².", "A$195"],
+  ["Medium", "A$335.75", "Several rooms, levels or drawing sheets in one trade. Examples: a duplex with differing layouts or a small commercial tenancy fit-out.", "A$395"],
+  ["Large", "From A$675.75", "Large or technically complex work. Examples: suspended slabs, basements, warehouses or larger multi-unit scopes. Fixed fee confirmed after review.", "A$795"],
 ];
 export const monthly = [
-  ["Starter Tradie", "A$621 / month", "Up to four small or medium single-trade jobs."],
-  ["Growing Crew", "A$1,341 / month", "Up to ten single-trade jobs."],
-  ["Estimating Partner", "A$2,520 / month", "Up to 20 jobs, one trade per job."],
+  ["Starter Tradie", "A$586.50 / month", "Up to four small or medium single-trade jobs.", "A$690"],
+  ["Growing Crew", "A$1,266.50 / month", "Up to ten single-trade jobs.", "A$1,490"],
+  ["Estimating Partner", "A$2,380 / month", "Up to 20 jobs, one trade per job.", "A$2,800"],
 ];
 
 export const faqs = [

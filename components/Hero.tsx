@@ -7,7 +7,7 @@ export function Hero() {
     <section className="hero">
       <div className="wrap hero-grid">
         <div className="hero-content">
-          <p className="eyebrow hero-eyebrow offer-accent"><span className="status-dot"/> Launch offer <strong>10% off</strong></p>
+          <p className="eyebrow hero-eyebrow offer-accent"><span className="status-dot"/> Launch offer <strong>15% off</strong></p>
           <h1>From plans to<br/><span>a quote you can send.</span></h1>
           <p className="hero-lead">Trade takeoffs and branded quotes for Australian subcontractors.</p>
           <p className="hero-description">See what was measured, use your own rates and send the quote when you’re happy with it. Eligible small jobs in 48 hours.</p>

@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { imageSlots, services, trades, areas, onceOff, monthly, faqs, tradePricing, serviceOptions, serviceFaqs, placeholderReviews } from "./site-data.mjs";
 import { liveTakeoff } from "./live-takeoff.mjs";
+import { estimate, RATES, SITE_CLASSES, JOB_TYPES } from "../public/studio/calc-core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const studio = join(root, "public/studio");
@@ -31,6 +32,7 @@ ${drop("services", "Services", "/services", services.map((s) => ["/services/" + 
 ${drop("trades", "Trades", "/trades", trades.map((t) => ["/trades/" + t.slug, t.name]), "All trades")}
 <li><a href="/service-areas"${a("areas")}>Service Areas</a></li>
 <li><a href="/pricing"${a("pricing")}>Pricing</a></li>
+<li><a href="/concrete-cost-calculator"${a("calc")}>Cost calculator</a></li>
 <li><a href="/about"${a("about")}>Company</a></li>
 <li class="menu-cta"><a class="button compact" href="/get-quote">Get a quote</a></li>
 </ul></nav></div></header><!--/HEADER-->`;
@@ -40,20 +42,20 @@ export function footer() {
   const col = (h, items) => `<div><h2>${h}</h2><ul>${items.map(([href, l]) => `<li><a href="${href}">${l}</a></li>`).join("")}</ul></div>`;
   return `<!--FOOTER--><footer class="site-footer"><div class="shell foot-grid">
 <div class="foot-brand"><img class="logo" src="/studio/img/logo.webp" alt="Quick Takeoff" width="132" height="44"><p>Quantity takeoffs, editable estimates and builder-ready quotes for Australian trade subcontractors.</p><p class="foot-meta">Melbourne · Australia-wide</p><a class="button compact" href="/get-quote">Send your plans</a></div>
-${col("Company", [["/about", "About us"], ["/pricing", "Pricing"], ["/samples", "Samples"], ["/faq", "FAQ"], ["/service-areas", "Service areas"], ["/get-quote", "Get a quote"]])}
+${col("Company", [["/about", "About us"], ["/pricing", "Pricing"], ["/concrete-cost-calculator", "Concrete cost calculator"], ["/samples", "Samples"], ["/faq", "FAQ"], ["/service-areas", "Service areas"], ["/get-quote", "Get a quote"]])}
 ${col("Services", [...services.map((s) => ["/services/" + s.slug, s.name]), ["/services", "All services"]])}
 ${col("Trades", [...trades.map((t) => ["/trades/" + t.slug, t.name]), ["/trades", "All trades"]])}
 </div><div class="shell foot-base"><span>© Quick Takeoff</span><span>Design preview · No live enquiries</span></div></footer><!--/FOOTER-->`;
 }
 
-function page({ path, title, description, active, body, schema = [], scripts = [], ogImage }) {
+function page({ path, title, description, active, body, schema = [], scripts = [], modules = [], ogImage }) {
   const url = ORIGIN + path;
   const og = ORIGIN + (ogImage || img("hero-1").src);
   const ld = schema.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("");
-  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}"><meta name="theme-color" content="#0c2340">
 <meta property="og:type" content="website"><meta property="og:locale" content="en_AU"><meta property="og:site_name" content="Quick Takeoff"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${og}"><meta name="twitter:card" content="summary_large_image">
-${ld}<link rel="stylesheet" href="/studio/main.css"><link rel="stylesheet" href="/studio/theme.css"><link rel="stylesheet" href="/studio/motion.css"><link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/studio/package-data.js" defer></script><script src="/studio/site.js" defer></script>${scripts.map((s) => `<script src="${s}" defer></script>`).join("")}</head><body class="studio-home inner">
+${ld}<link rel="stylesheet" href="/studio/main.css"><link rel="stylesheet" href="/studio/theme.css"><link rel="stylesheet" href="/studio/motion.css"><link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/studio/package-data.js" defer></script><script src="/studio/site.js" defer></script>${scripts.map((s) => `<script src="${s}" defer></script>`).join("")}${modules.map((s) => `<script type="module" src="${s}"></script>`).join("")}</head><body class="studio-home inner">
 <a class="skip" href="#main">Skip to content</a>
 ${header(active)}
 <main id="main">${body}</main>
@@ -71,7 +73,10 @@ const ctaBand = (h = "Ready to price a job?", sub = "Send the drawings. We’ll 
 const serviceCards = (list) => `<div class="card-grid">${list.map((s) => { const im = img(s.img); return `<a class="photo-card" href="/services/${s.slug}"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="360" loading="lazy"><span><strong>${s.name}</strong><small>${s.short}</small><em>Learn more →</em></span></a>`; }).join("")}</div>`;
 const tradeCards = (list) => `<div class="trade-grid">${list.map((t) => `<a class="trade" href="/trades/${t.slug}"><img width="640" height="400" loading="lazy" src="${tradeImg(t)}" alt=""><span><strong>${t.name}</strong><small>${t.short}</small></span></a>`).join("")}</div>`;
 const checks = (items) => `<ul class="checks dark-ink">${items.map((p) => `<li>${p}</li>`).join("")}</ul>`;
-const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d]) => `<article class="price-card"><h3>${n}</h3><strong>${p}</strong><p>${d}</p><a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
+const badgeSrc = (n) => "/studio/img/badges/" + n.toLowerCase().replace(/\s+/g, "-") + ".webp";
+const badge = (n, cls = "tier-badge") => existsSync(join(studio, badgeSrc(n).replace("/studio/", ""))) ? `<img class="${cls}" src="${badgeSrc(n)}" alt="" width="240" height="240" loading="lazy">` : "";
+const was = (p, std) => std ? `<span class="was">Usually ${p.startsWith("From") ? "from " : ""}<s>${std}${p.includes("/ month") ? " / month" : ""}</s> · save 15%</span>` : "";
+const priceCards = (rows, pkgParam = true) => `<div class="price-grid">${rows.map(([n, p, d, std]) => `<article class="price-card has-badge">${badge(n)}<h3>${n}</h3><strong>${p}</strong>${was(p, std)}<p>${d}</p><a class="button compact ghost" href="/get-quote${pkgParam ? "?package=" + encodeURIComponent(n) : ""}">Choose ${n}</a></article>`).join("")}</div>`;
 const faqBlock = (list) => `<div class="faq-list">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 const faqSchema = (list) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: list.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 const steps = `<div class="tape" aria-hidden="true"><span>0</span><span>12</span><span>24</span><span>36</span><span>48 H</span></div><ol class="steps"><li><span>1</span><h3>Send the drawings</h3><p>Upload plans and tell us your trade and deadline.</p></li><li><span>2</span><h3>Confirm the scope</h3><p>We check the drawings and agree a fixed fee and turnaround.</p></li><li><span>3</span><h3>Measure and price</h3><p>We mark up quantities and price them with agreed rates.</p></li><li><span>4</span><h3>Review and send</h3><p>Check the markup and estimate, then send your quote.</p></li></ol>`;
@@ -80,8 +85,8 @@ const steps = `<div class="tape" aria-hidden="true"><span>0</span><span>12</span
 const tradePriced = (t) => { const tp = tradePricing[t.slug]; return `<section class="priced" id="pricing" aria-labelledby="priced-h"><div class="shell content">
 <div class="section-head"><div><p class="kicker">HOW IT’S PRICED</p><h2 id="priced-h">How ${t.name.toLowerCase()} is priced.</h2></div><p class="body-copy">Two prices matter: our fixed fee to measure the job, and the price you send the builder. Here’s how both work for ${t.name.toLowerCase()}.</p></div>
 <h3 class="priced-sub"><span>01</span> Our fee for the takeoff</h3>
-<div class="fee-grid">${onceOff.map(([n, p], i) => `<article class="fee-card"><p class="fee-size">${n}</p><strong>${p}</strong><p>${tp.sizes[i]}</p><a class="line" href="/get-quote?trade=${t.slug}&amp;package=${n}">Choose ${n} →</a></article>`).join("")}</div>
-<div class="drivers"><p class="kicker">WHAT MOVES THE FEE</p><ul>${tp.drivers.map((d) => `<li>${d}</li>`).join("")}</ul><p class="caption">Prices in AUD, ex GST, with the 10% first-job offer. Large jobs get a fixed fee after we review the drawings.</p></div>
+<div class="fee-grid">${onceOff.map(([n, p, , std], i) => `<article class="fee-card has-badge">${badge(n)}<p class="fee-size">${n}</p><strong>${p}</strong>${was(p, std)}<p>${tp.sizes[i]}</p><a class="line" href="/get-quote?trade=${t.slug}&amp;package=${n}">Choose ${n} →</a></article>`).join("")}</div>
+<div class="drivers"><p class="kicker">WHAT MOVES THE FEE</p><ul>${tp.drivers.map((d) => `<li>${d}</li>`).join("")}</ul><p class="caption">Prices in AUD, ex GST, with the 15% first-job offer. Large jobs get a fixed fee after we review the drawings.</p></div>
 <h3 class="priced-sub"><span>02</span> Your price to the builder</h3>
 <div class="buildup"><table><caption class="sr">How a ${t.name.toLowerCase()} estimate is built</caption><thead><tr><th scope="col">Measured item</th><th scope="col">Unit</th><th scope="col">Your rate covers</th></tr></thead><tbody>
 ${tp.buildup.map(([a, u, c]) => `<tr><th scope="row">${a}</th><td>${u}</td><td>${c}</td></tr>`).join("")}
@@ -89,7 +94,7 @@ ${tp.buildup.map(([a, u, c]) => `<tr><th scope="row">${a}</th><td>${u}</td><td>$
 <p class="caption">Use your own rate card, or we add labelled benchmark allowances for you to check. Every number stays editable.</p></div>
 </div></section>`; };
 
-const statBand = `<div class="stat-band shell"><div><strong>48 h</strong><span>Eligible small jobs</span></div><div><strong>9</strong><span>Trades covered</span></div><div><strong>A$175.50</strong><span>Fixed fees from, ex GST</span></div><div><strong>8</strong><span>States and territories</span></div></div>`;
+const statBand = `<div class="stat-band shell"><div><strong>48 h</strong><span>Eligible small jobs</span></div><div><strong>9</strong><span>Trades covered</span></div><div><strong>A$165.75</strong><span>Fixed fees from, ex GST</span></div><div><strong>8</strong><span>States and territories</span></div></div>`;
 
 const quickQuote = `<form class="quick-quote" action="/get-quote" method="get"><p class="kicker">NEED A PRICE FAST?</p><h2>Get a fixed fee.</h2>
 <label>Trade<select name="trade" required><option value="">Choose a trade</option>${trades.map((t) => `<option value="${t.slug}">${t.name}</option>`).join("")}</select></label>
@@ -99,11 +104,13 @@ const quickQuote = `<form class="quick-quote" action="/get-quote" method="get"><
 const reviews = (list) => `<section class="reviews-wrap" aria-labelledby="rev-h"><div class="shell content"><div class="section-head"><div><p class="kicker">CLIENT REVIEWS</p><h2 id="rev-h">What trades say.</h2></div><p class="placeholder-flag">Placeholder content: swap in real reviews before launch</p></div>
 <div class="review-grid">${list.map(([n, r, q]) => `<figure class="review placeholder"><span class="ph-tag">PLACEHOLDER</span><blockquote>${q}</blockquote><figcaption><strong>${n}</strong><span>${r}</span></figcaption></figure>`).join("")}</div></div></section>`;
 
+const calcBand = `<section class="calc-band"><div class="shell calc-band-row"><svg class="calc-band-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="6" width="44" height="52" rx="3"/><rect x="17" y="13" width="30" height="11"/><path d="M19 33h6M29 33h6M39 33h6M19 41h6M29 41h6M39 41h6M19 49h6M29 49h16"/></svg><div><p class="kicker">FREE TOOL</p><h2>Rough budget for a slab?</h2><p>Enter the floor area and get an approximate concrete cost range, built from the same rates and steps we use on full estimates.</p></div><a class="button" href="/concrete-cost-calculator">Open the calculator</a></div></section>`;
+
 const out = {};
 
 // ---- Services ----
 out["services.html"] = page({ path: "/services", active: "services", title: "Estimating Services for Australian Trades | Quick Takeoff",
-  description: "Quantity takeoffs, trade estimating, tender pricing and builder-ready quotes for Australian subcontractors. Fixed fees from A$175.50 ex GST, editable Excel files.",
+  description: "Quantity takeoffs, trade estimating, tender pricing and builder-ready quotes for Australian subcontractors. Fixed fees from A$165.75 ex GST, editable Excel files.",
   schema: [crumbSchema([["/", "Home"], ["/services", "Services"]]), faqSchema(serviceFaqs), { "@context": "https://schema.org", "@type": "ItemList", name: "Quick Takeoff services", itemListElement: services.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: ORIGIN + "/services/" + x.slug, name: x.name })) }],
   body: `<section class="page-hero svc-hero"><div class="page-hero-bg" style="background-image:url('${img("hero-4").src}')" role="img" aria-label="${esc(img("hero-4").alt)}"></div><div class="shell page-hero-inner svc-hero-grid"><div><p class="kicker">ESTIMATING SERVICES</p><h1>Every estimate a trade needs.</h1><p class="lead">From the first measured square metre to a quote in your branding. Order one service or the whole job, at a fixed fee agreed before we start.</p><div class="actions"><a class="button" href="/samples">See sample files</a><a class="line" href="#all-services">Browse services</a></div></div>${quickQuote}</div></section>
 ${statBand}
@@ -127,7 +134,7 @@ ${ctaBand("Not sure which service you need?", "Send the drawings with a short no
 for (const s of services) {
   const others = services.filter((x) => x !== s);
   const im = img(s.img);
-  out["services/" + s.slug + ".html"] = page({ path: "/services/" + s.slug, active: "services", title: `${s.name} Services Australia | Quick Takeoff`, description: `${s.intro} Fixed fees from A$175.50 ex GST.`, ogImage: im.src,
+  out["services/" + s.slug + ".html"] = page({ path: "/services/" + s.slug, active: "services", title: `${s.name} Services Australia | Quick Takeoff`, description: `${s.intro} Fixed fees from A$165.75 ex GST.`, ogImage: im.src,
     schema: [crumbSchema([["/", "Home"], ["/services", "Services"], ["/services/" + s.slug, s.name]]), { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.intro, areaServed: "AU", provider: { "@type": "ProfessionalService", name: "Quick Takeoff", url: ORIGIN } }],
     body: `${pageHero({ kicker: "SERVICES", h1: s.name + ".", lead: s.intro, image: s.img })}
 ${crumbs([["/", "Home"], ["/services", "Services"], ["/services/" + s.slug, s.name]])}
@@ -154,8 +161,9 @@ for (const t of trades) {
     body: `<section class="page-hero"><div class="page-hero-bg" style="background-image:url('${tradeImg(t)}')" role="img" aria-label="${esc(t.name)} work"></div><div class="shell page-hero-inner">${target}<p class="kicker">TRADE ESTIMATING</p><h1>${t.name} estimating.</h1><p class="lead">${t.intro}</p><div class="actions"><a class="button" href="/get-quote?trade=${t.slug}">Price a ${t.name.toLowerCase()} job</a><a class="line" href="#pricing">How it’s priced</a></div></div></section>
 ${crumbs([["/", "Home"], ["/trades", "Trades"], ["/trades/" + t.slug, t.name]])}
 <section class="shell content split"><div><p class="kicker">WHAT WE MEASURE</p><h2>Measured the way you price.</h2>${checks(t.measures)}<dl class="facts"><div><dt>Units</dt><dd>${t.units}</dd></div><div><dt>Typical jobs</dt><dd>${t.jobs}</dd></div><div><dt>Turnaround</dt><dd>48 hours for eligible small jobs</dd></div></dl></div>
-<aside class="side-card"><p class="kicker">FIXED FEES</p><h3>${t.name} packages</h3><ul class="mini-prices">${onceOff.map(([n, p]) => `<li><span>${n}</span><strong>${p}</strong></li>`).join("")}</ul><p class="caption">Prices ex GST and include the 10% first-job offer.</p><a class="button" href="/get-quote?trade=${t.slug}">Get a fixed fee</a><a class="line side-jump" href="#pricing">How ${t.name.toLowerCase()} is priced ↓</a></aside></section>
+<aside class="side-card"><p class="kicker">FIXED FEES</p><h3>${t.name} packages</h3><ul class="mini-prices">${onceOff.map(([n, p, , std]) => `<li><span>${n}</span><strong><s>${std}</s> ${p}</strong></li>`).join("")}</ul><p class="caption">Prices ex GST and include the 15% first-job offer.</p><a class="button" href="/get-quote?trade=${t.slug}">Get a fixed fee</a><a class="line side-jump" href="#pricing">How ${t.name.toLowerCase()} is priced ↓</a></aside></section>
 ${tradePriced(t)}
+${t.slug === "concrete" ? calcBand : ""}
 <section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">WHAT YOU GET</p><h2>Every ${t.name.toLowerCase()} estimate includes.</h2></div></div>${checks(["Marked-up drawings showing every measured item", "Quantity schedule in Excel", "Editable estimate using your rates or labelled allowances", "Quote in your branding with inclusions and exclusions", "Questions for the builder before you lock in the price"])}</div></section>
 <section class="shell content"><div class="section-head"><div><p class="kicker">OTHER TRADES</p><h2>Related trades.</h2></div><a class="line" href="/trades">All trades →</a></div>${tradeCards(others)}</section>
 ${ctaBand()}` });
@@ -183,12 +191,12 @@ ${crumbs([["/", "Home"], ["/about", "About"]])}
 ${ctaBand()}` }); }
 
 // ---- Pricing ----
-out["pricing.html"] = page({ path: "/pricing", active: "pricing", title: "Pricing | Fixed-Fee Takeoffs from A$175.50 | Quick Takeoff", description: "Fixed-fee trade takeoffs and estimates from A$175.50 ex GST, plus monthly plans for busy trades. 10% off your first job.",
+out["pricing.html"] = page({ path: "/pricing", active: "pricing", title: "Pricing | Fixed-Fee Takeoffs from A$165.75 | Quick Takeoff", description: "Fixed-fee trade takeoffs and estimates from A$165.75 ex GST, plus monthly plans for busy trades. 15% off your first job.",
   schema: [crumbSchema([["/", "Home"], ["/pricing", "Pricing"]])],
   body: `${pageHero({ kicker: "PRICING", h1: "Fixed fees. No surprises.", lead: "Choose a once-off package or a monthly plan. We confirm the fee before any work starts.", image: "hero-2", cta: false })}
 ${crumbs([["/", "Home"], ["/pricing", "Pricing"]])}
-<section class="shell content"><div class="section-head"><div><p class="kicker">ONCE-OFF PACKAGES</p><h2>Price a single job.</h2></div><span class="offer">10% off your first job</span></div>${priceCards(onceOff)}<p class="caption">Prices include the 10% first-job offer. All prices in AUD, ex GST.</p></section>
-<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">MONTHLY PLANS</p><h2>For trades that quote every week.</h2></div></div>${priceCards(monthly)}</div></section>
+<section class="shell content"><div class="section-head"><div><p class="kicker">ONCE-OFF PACKAGES</p><h2>Price a single job.</h2></div><span class="offer">15% off your first job</span></div>${priceCards(onceOff)}<p class="caption">Prices include the 15% first-job offer. All prices in AUD, ex GST.</p></section>
+<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">MONTHLY PLANS</p><h2>For trades that quote every week.</h2></div><span class="offer">15% off launch pricing</span></div>${priceCards(monthly)}<p class="caption">Monthly fees include 15% launch pricing. All prices in AUD, ex GST.</p></div></section>
 <section class="shell content faq-wrap"><div><p class="kicker">PRICING QUESTIONS</p><h2>Good to know.</h2></div>${faqBlock(faqs.filter(([q]) => /package|revised|Is the fee|rates/.test(q)))}</section>
 ${ctaBand()}` });
 
@@ -222,7 +230,85 @@ out["get-quote.html"] = page({ path: "/get-quote", active: "", title: "Get a Quo
   schema: [crumbSchema([["/", "Home"], ["/get-quote", "Get a quote"]])],
   body: `${pageHero({ kicker: "GET A QUOTE", h1: "Send your plans.", lead: "Tell us about the job and attach the drawings. We reply with a fixed fee and turnaround before any work starts.", image: "contact", cta: false })}
 ${crumbs([["/", "Home"], ["/get-quote", "Get a quote"]])}
-<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 10% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
+<section class="request-wrap flat"><div class="shell content request"><div class="request-copy"><p class="kicker">WHAT HAPPENS NEXT</p><h2>No obligation.</h2>${checks(["We check your drawings and scope", "You get a fixed fee and turnaround", "Nothing is charged until you accept", "First job 15% off"])}<figure class="split-img small"><img src="${im.src}" alt="${esc(im.alt)}" width="640" height="420" loading="lazy"></figure></div>${form}</div></section>` }); }
+
+// ---- Concrete cost calculator ----
+{
+const money = (n) => "A$" + Math.round(n).toLocaleString("en-AU");
+const examples = [
+  ["House slab, 150 m², class M", { type: "house", area: 150, siteClass: "M" }],
+  ["House slab, 200 m², class M", { type: "house", area: 200, siteClass: "M" }],
+  ["House slab, 300 m², class H1", { type: "house", area: 300, siteClass: "H1" }],
+  ["Double garage slab, 36 m²", { type: "shed", area: 36 }],
+  ["Driveway, 50 m², 100 mm", { type: "driveway", area: 50 }],
+  ["Exposed aggregate driveway, 50 m²", { type: "driveway", area: 50, finish: "exposed" }],
+].map(([label, i]) => { const r = estimate({ grade: 25, finish: "standard", access: "easy", thickness: 0.1, ...i }); const q = new URLSearchParams({ type: i.type, area: i.area, ...(i.siteClass ? { class: i.siteClass } : {}), ...(i.finish ? { finish: i.finish } : {}) }); return { label, r, href: "/concrete-cost-calculator?" + q.toString() }; });
+const calcFaqs = [
+  ["How accurate is the calculator?", "It gives a budget range to check whether a job is in the right ballpark. It doesn’t see your drawings, soil report or site, so a real price can land outside the range. Use it for early planning only, never to quote or sign a contract."],
+  ["Why do I get a range and not one price?", "Every slab has unknowns: beam layout, set-downs, site cut, access and the day’s concrete price. We show the mid-point less 10% up to plus 20%, because those unknowns usually push prices up, not down."],
+  ["Where do the rates come from?", `From our own estimating rate library for ${RATES.region}, last reviewed ${RATES.reviewed}. It uses the same supply rates, crew day rates, wastage, supervision, overheads, contingency and margin we use on full estimates. Prices in other cities and regional areas differ.`],
+  ["What is a site class and where do I find mine?", "Site class describes how much the soil moves (AS 2870). It’s on the soil report and the engineer’s slab drawings. Reactive clay needs deeper, more heavily reinforced beams, so the class changes the price a lot. If you don’t know it, M is a middle starting point, but check the report."],
+  ["Why is the cost per m² so high on small jobs?", "Some costs are the same whatever the size: steel delivery, plant hire, a minimum concrete load, the crew’s first day and the pump. On a small slab those fixed costs are spread over fewer square metres."],
+  ["Does the price include GST?", "The range is shown ex GST, like trade quotes. The mid-point is also shown inc GST (10%)."],
+  ["Can I send this number to a builder or client?", "No. It isn’t a quote and it isn’t based on your job. For a price you can stand behind, send the drawings and we’ll measure the actual slab, beams and edges."],
+];
+const included = ["Concrete supply with 5% waste", "Mesh with laps and offcuts, trench mesh for beams", "Bar chairs, tie wire and steel delivery", "Edge formwork, sand or rock base, vapour barrier", "Concreters, steel fixers (house slabs), plant and pump", "Curing, washout, bin, test and inspections where needed", "Supervision, overheads, contingency and margin"];
+const excluded = ["Site cut, fill, retaining and rock removal", "Demolition and removal of old concrete", "Piers, piles and engineering for class P sites", "Stormwater, drainage and plumbing under the slab", "Termite protection and waterproofing", "Set-downs, steps, rebates and insulation (waffle pods)", "Engineering, permits, soil tests and surveys", "Decorative finishes beyond exposed aggregate"];
+const radio = (name, list, checked) => list.map(([v, l, hint]) => `<label class="seg"><input type="radio" name="${name}" value="${v}"${v === checked ? " checked" : ""}><span>${l}${hint ? `<small>${hint}</small>` : ""}</span></label>`).join("");
+
+out["concrete-cost-calculator.html"] = page({ path: "/concrete-cost-calculator", active: "calc", title: "Concrete Slab Cost Calculator Australia | Rough Budget Range | Quick Takeoff",
+  description: "Free concrete cost calculator for house slabs, garage slabs and driveways. Enter the floor area for an approximate budget range in AUD. A rough guide, not a quote.",
+  modules: ["/studio/concrete-calc.js"], ogImage: tradeImg(trades.find((t) => t.slug === "concrete")),
+  schema: [crumbSchema([["/", "Home"], ["/concrete-cost-calculator", "Concrete cost calculator"]]), faqSchema(calcFaqs), { "@context": "https://schema.org", "@type": "WebApplication", name: "Concrete slab cost calculator", applicationCategory: "BusinessApplication", operatingSystem: "Any", url: ORIGIN + "/concrete-cost-calculator", offers: { "@type": "Offer", price: "0", priceCurrency: "AUD" }, description: "Approximate budget range for concrete slabs and driveways from floor area." }],
+  body: `${pageHero({ kicker: "FREE TOOL · ROUGH GUIDE", h1: "Concrete cost calculator.", lead: "Enter a floor area and get an approximate budget range for a house slab, garage slab or driveway. It uses the rates and steps from our full estimates, but it can’t see your job, so treat it as a starting point only.", image: "hero-1", cta: false })}
+${crumbs([["/", "Home"], ["/concrete-cost-calculator", "Concrete cost calculator"]])}
+<section class="shell content calc-wrap" aria-labelledby="calc-h">
+<div class="approx-banner" role="note"><strong>Approximate only.</strong> This is not a quote. It assumes a typical slab layout and ${RATES.region} rates reviewed ${RATES.reviewed}. Real prices depend on your drawings, soil report, site and contractor.</div>
+<h2 id="calc-h" class="sr">Calculator</h2>
+<div class="calc">
+<form id="calc-form" class="calc-form" data-type="house" novalidate>
+<fieldset><legend><span>01</span> What are you pouring?</legend><div class="seg-row seg-3">${radio("type", Object.entries(JOB_TYPES).map(([v, l]) => [v, l.replace(/ \(.*\)/, ""), v === "house" ? "Stiffened raft" : v === "shed" ? "Thickened edges" : "Paths too"]), "house")}</div></fieldset>
+<fieldset><legend><span>02</span> Floor area</legend>
+<div class="area-row"><label class="area-input"><span class="sr">Floor area in square metres</span><input id="area" name="area" type="number" inputmode="decimal" min="5" max="2000" step="1" value="200" aria-describedby="area-err area-help"><b>m²</b></label><input id="area-range" type="range" min="5" max="600" step="1" value="200" aria-label="Floor area slider"></div>
+<p id="area-err" class="field-err" hidden>Enter an area between 5 and 2,000 m².</p>
+<details class="lw"><summary>Don’t know the area? Use length × width</summary><div class="lw-row"><label>Length (m)<input id="len" type="number" inputmode="decimal" min="0" step="0.1"></label><span aria-hidden="true">×</span><label>Width (m)<input id="wid" type="number" inputmode="decimal" min="0" step="0.1"></label></div><p class="caption">For an L-shaped slab, add the two rectangles together. A house slab is usually the ground-floor area including the garage and porch.</p></details>
+<p id="area-help" class="caption">The slab footprint, not the total floor area of a double-storey house.</p></fieldset>
+<fieldset data-show="house"><legend><span>03</span> Site class</legend><div class="seg-row seg-5">${radio("siteClass", Object.entries(SITE_CLASSES).map(([k, c]) => [k, k === "A" ? "A / S" : k === "E" ? "E / P" : k, c.label.replace(/^[^(]*\(|\)$/g, "")]), "M")}</div><p class="caption">It’s on the soil report or engineer’s drawings. Not sure? Leave it on M and check later. Class P sites need an engineer, so treat the range as a minimum.</p></fieldset>
+<fieldset data-show="slab"><legend><span>03</span> Thickness</legend><div class="seg-row seg-2">${radio("thickness", [["0.1", "100 mm", "Paths, sheds, cars"], ["0.125", "125 mm", "Heavier vehicles"]], "0.1")}</div></fieldset>
+<fieldset><legend><span>04</span> Details</legend>
+<div class="detail-grid">
+<label class="sel">Concrete strength<select name="grade"><option value="20">20 MPa</option><option value="25" selected>25 MPa (most common)</option><option value="32">32 MPa</option></select></label>
+<div class="mini-seg" role="radiogroup" aria-label="Finish"><span class="mini-label">Finish</span>${radio("finish", [["standard", "Standard"], ["exposed", "Exposed aggregate"]], "standard")}</div>
+<div class="mini-seg" role="radiogroup" aria-label="Site access"><span class="mini-label">Access</span>${radio("access", [["easy", "Easy, truck can reach"], ["tight", "Tight or sloping"]], "easy")}</div>
+<label class="tick"><input type="checkbox" name="pump" value="1"><span>Add a concrete pump <small>Always included for house slabs and tight access</small></span></label>
+</div></fieldset>
+<label class="ack"><input type="checkbox" name="ack" value="1" required><span><strong>I understand this is a rough guide, not a quote.</strong> The real price can be higher or lower.</span></label>
+<button class="button" type="submit">Show my range</button>
+</form>
+<aside class="calc-side"><div id="calc-result" class="calc-result locked" aria-live="polite"><p class="kicker">YOUR BUDGET RANGE</p><p class="lock-msg">The calculator needs JavaScript. You can still <a href="/get-quote?trade=concrete">send your plans</a> for a measured price.</p></div></aside>
+</div></section>
+
+<section class="audience-wrap"><div class="shell content incl-grid">
+<div><p class="kicker">ALLOWED FOR</p><h2>What the range includes.</h2>${checks(included)}</div>
+<div><p class="kicker">NOT INCLUDED</p><h2>What it leaves out.</h2><ul class="crosses">${excluded.map((x) => `<li>${x}</li>`).join("")}</ul><p class="caption">These items often cost more than the slab itself on sloping or reactive sites.</p></div>
+</div></section>
+
+<section class="shell content"><div class="section-head"><div><p class="kicker">HOW IT WORKS</p><h2>Built like a real estimate, just with guesses.</h2></div><p class="body-copy">A full estimate measures every beam on the drawings. The calculator replaces those measurements with typical allowances, then runs the same steps.</p></div>
+<ol class="method"><li><span>1</span><h3>Assume the shape</h3><p>From the area and site class we estimate edge length, beam length and concrete volume per m².</p></li><li><span>2</span><h3>Count the materials</h3><p>Concrete, mesh sheets, trench mesh, chairs, formwork and base, with standard waste added.</p></li><li><span>3</span><h3>Price the crew</h3><p>Crew days from typical output rates, plus plant and pump. Exposed finishes and tight access take longer.</p></li><li><span>4</span><h3>Add the markups</h3><p>Supervision ${RATES.supervision * 100}% on labour, overheads ${RATES.overheads * 100}%, contingency ${RATES.contingency * 100}% and margin ${RATES.margin * 100}%. Then a −10% to +20% range.</p></li></ol>
+<div class="buildup class-table"><table><caption>House slab allowances by site class</caption><thead><tr><th scope="col">Site class</th><th scope="col">Concrete per m² of slab</th><th scope="col">Beams per m²</th><th scope="col">Reinforcement</th></tr></thead><tbody>${Object.entries(SITE_CLASSES).map(([k, c]) => `<tr><th scope="row">${c.label}</th><td>${c.thk.toFixed(2)} m³</td><td>${c.beams.toFixed(2)} lm + edges</td><td>${c.mesh} mesh, ${c.trench} trench mesh</td></tr>`).join("")}</tbody></table><p class="caption">Typical allowances only. Your engineer’s design sets the real beam sizes and spacing.</p></div>
+</section>
+
+<section class="audience-wrap"><div class="shell content"><div class="section-head"><div><p class="kicker">WORKED EXAMPLES</p><h2>Typical ranges.</h2></div><p class="body-copy">Calculated with the same tool, at 25 MPa, easy access, ${RATES.region} rates. Tap a row to load it.</p></div>
+<div class="buildup"><table class="examples"><thead><tr><th scope="col">Job</th><th scope="col">Range, ex GST</th><th scope="col">Per m²</th><th scope="col">Concrete</th></tr></thead><tbody>${examples.map((e) => `<tr><th scope="row"><a href="${e.href}">${e.label}</a></th><td>${money(e.r.low)} – ${money(e.r.high)}</td><td>${money(e.r.perM2Low)} – ${money(e.r.perM2High)}</td><td>${e.r.quantities.concreteM3.toFixed(1)} m³</td></tr>`).join("")}</tbody></table></div></div></section>
+
+<section class="shell content faq-wrap"><div><p class="kicker">CALCULATOR QUESTIONS</p><h2>Before you rely on it.</h2><p class="body-copy">Need a measured price? <a href="/trades/concrete">See how we price concrete</a>.</p></div>${faqBlock(calcFaqs)}</section>
+${ctaBand("Want a number you can quote from?", "Send the drawings. We measure the actual slab, beams, set-downs and edges, and price them with your rates or ours.")}` });
+}
+
+// ---- Search engines ----
+const sitemapPaths = ["/", ...Object.keys(out).map((f) => "/" + f.replace(/\.html$/, ""))];
+writeFileSync(join(root, "public/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
+writeFileSync(join(root, "public/robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 
 for (const [file, html] of Object.entries(out)) {
   const p = join(studio, file);
@@ -234,6 +320,7 @@ for (const [file, html] of Object.entries(out)) {
 for (const [file, active] of [["index.html", "home"], ["quote.html", ""]]) {
   const p = join(studio, file);
   let html = readFileSync(p, "utf8");
+  if (file === "index.html") html = html.replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="index,follow">');
   html = html.replace(/<!--HEADER-->[\s\S]*?<!--\/HEADER-->/, header(active)).replace(/<!--FOOTER-->[\s\S]*?<!--\/FOOTER-->/, footer());
   html = html.replace(/(<!--HERO-SLIDES-->)[\s\S]*?(<!--\/HERO-SLIDES-->)/, (_, a, b) => a + ["hero-1", "hero-2", "hero-3", "hero-4"].map((s, i) => { const im = img(s); return `<div class="hero-slide${i ? "" : " is-on"}" style="background-image:url('${im.src}')" role="img" aria-label="${esc(im.alt)}"></div>`; }).join("") + b);
   html = html.replace(/(<!--LIVE-->)[\s\S]*?(<!--\/LIVE-->)/, (_, a, b) => a + liveTakeoff() + b);
