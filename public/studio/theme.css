@@ -517,3 +517,11 @@ output{background:var(--paper-2);color:var(--ink);border-radius:2px;font-family:
 .process-wrap .tools b{margin:0;font-family:var(--display);font-weight:900;font-size:1.9rem;line-height:1;color:var(--hivis-deep);letter-spacing:.02em}
 .process-wrap .tools .caption{max-width:62ch;margin:1.2rem auto 0}
 @media(max-width:750px){.process-wrap .tools{padding:24px 16px}.process-wrap .tools ul{grid-template-columns:1fr 1fr;gap:10px}.process-wrap .tools li{padding:14px 8px;font-size:.85rem}.process-wrap .tools b{font-size:1.5rem}}
+/* quote form: drawings upload or link */
+.plans-box{border:1.5px dashed var(--ink);background:var(--paper);padding:14px 16px 12px;margin:.9rem 0;border-radius:2px;display:grid;gap:8px}
+.plans-box legend{font-weight:700;padding:0 6px;margin-left:-6px}
+.plans-box legend .opt{font-weight:400}
+.plans-box label{margin:0}
+.plans-or{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;color:var(--hivis-deep)}
+.plans-or::before,.plans-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.plans-box .caption{margin:0}

@@ -12,7 +12,7 @@ export const intakeOptions = {
 const names: Record<string,{label:string; max:number; required?:boolean}> = {
   name:{label:"full name",max:100,required:true}, business:{label:"business name",max:120,required:true},
   phone:{label:"phone / WhatsApp",max:32,required:true}, email:{label:"email",max:254,required:true},
-  notes:{label:"notes",max:1200}, deadline:{label:"deadline",max:10}, rateCard:{label:"rate card option",max:3}, retainerTier:{label:"retainer plan",max:7},
+  notes:{label:"notes",max:1200}, plansLink:{label:"plans link",max:500}, deadline:{label:"deadline",max:10}, rateCard:{label:"rate card option",max:3}, retainerTier:{label:"retainer plan",max:7},
 };
 const allowedEnum: Record<string, readonly string[]>={
   trade:tradeOptions.map(t=>t.id),
@@ -41,6 +41,10 @@ async function signatureMatches(file:File) {
   }
 }
 
+export function linkOk(v:string){try{const u=new URL(v);return (u.protocol==="https:"||u.protocol==="http:")&&u.hostname.includes(".");}catch{return false;}}
+// Browsers send one empty File when no file is chosen; ignore it.
+export function chosenFiles(form:FormData){return form.getAll("plans").filter((f):f is File=>f instanceof File&&f.size>0);}
+
 export async function validateIntake(form:FormData) {
   const issues:Record<string,string>={};
   for(const [key,rule] of Object.entries(names)){
@@ -56,6 +60,7 @@ export async function validateIntake(form:FormData) {
     else if(key==="phone"&&value&&(!/^\+?[\d ().-]+$/.test(value)||value.replace(/\D/g,"").length<8||value.replace(/\D/g,"").length>15)) issues.phone="Enter a valid phone number.";
     else if(key==="deadline"&&value&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value)) issues.deadline="Enter a valid date.";
     else if(key==="retainerTier"&&value&&!["starter","growing","partner"].includes(value)) issues.retainerTier="Choose a retainer plan.";
+    else if(key==="plansLink"&&value&&!linkOk(value)) issues.plansLink="Paste a full link starting with https://";
     else if(key==="rateCard"&&value&&value!=="yes") issues.rateCard="Use the rate card checkbox.";
   }
   for(const [key,allowed] of Object.entries(allowedEnum)){
@@ -63,8 +68,9 @@ export async function validateIntake(form:FormData) {
     if(answers.length!==1 || typeof input!=="string" || !allowed.includes(input)) issues[key]="Choose one of the listed options.";
   }
   const received=form.getAll("plans");
-  const plans=received.filter((f):f is File=>f instanceof File);
-  const invalid=received.length!==plans.length?"Attach plans as files.":fileError(plans);
+  const plans=chosenFiles(form);
+  const link=String(form.get("plansLink")??"").trim();
+  const invalid=received.some(f=>!(f instanceof File))?"Attach plans as files.":plans.length?fileError(plans):link?"":"Upload your drawings or paste a link to them.";
   if(invalid) issues.plans=invalid;
   else if((await Promise.all(plans.map(signatureMatches))).some(m=>!m)) issues.plans="A file’s contents don’t match its extension. Choose a valid PDF or image.";
   return {issues,count:plans.length};
