@@ -7,7 +7,7 @@ const config: NextConfig = {
       beforeFiles: [
         { source: "/", destination: "/studio/index.html" },
         { source: "/quote.html", destination: "/studio/quote.html" },
-        { source: "/:page(services|trades|service-areas|about|pricing|samples|faq|get-quote)", destination: "/studio/:page.html" },
+        { source: "/:page(services|trades|service-areas|about|pricing|samples|faq|get-quote|concrete-cost-calculator)", destination: "/studio/:page.html" },
         { source: "/services/:slug([a-z-]+)", destination: "/studio/services/:slug.html" },
         { source: "/trades/:slug([a-z-]+)", destination: "/studio/trades/:slug.html" },
       ],
