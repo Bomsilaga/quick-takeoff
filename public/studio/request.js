@@ -4,10 +4,12 @@ if(form.elements.t)form.elements.t.value=String(Date.now());
 const tradeSel=document.getElementById("req-trade"),status=document.getElementById("request-status");
 for(const [id,name] of trades)tradeSel.add(new Option(name,id));tradeSel.add(new Option("Other single trade","other"));
 // Keep the trade chosen anywhere on the page in step with the request form.
-window.qtSetTrade=name=>{const t=trades.find(x=>x[1]===name);if(t)tradeSel.value=t[0];const h=document.getElementById("hero-trade");if(h&&name)h.value=name;};
+const tradeAlias={"fit-out":"fitout",plastering:"plaster","render-cladding":"render"};
+const tradeId=v=>{if(!v)return "";const t=trades.find(x=>x[0]===v||x[1]===v||x[0]===tradeAlias[v]);return t?t[0]:"";};
+window.qtSetTrade=v=>{const id=tradeId(v);if(id)tradeSel.value=id;const h=document.getElementById("hero-trade");if(h&&id)h.value=id;};
 // Prefill from links such as /get-quote?trade=tiling&package=Small
 const q=new URLSearchParams(location.search),qt=q.get("trade"),qp=q.get("package");
-if(qt&&[...tradeSel.options].some(o=>o.value===qt))tradeSel.value=qt;
+if(tradeId(qt))tradeSel.value=tradeId(qt);else if(qt==="other")tradeSel.value="other";
 const sizes={Small:"small",Medium:"medium",Large:"large"};
 if(qp&&sizes[qp])form.elements.jobSize.value=sizes[qp];
 else if(qp&&fees.monthly.some(f=>f[0]===qp))form.elements.packageType.value="retainer";

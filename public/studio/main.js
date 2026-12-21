@@ -4,7 +4,7 @@ const detailBox=document.querySelector("#package-details"),scopeLine=document.qu
 function sync(){
   const f=everyFee.find(f=>f[0]===packagePick.value);const unsure=packagePick.value==="not-sure";
   detailBox.hidden=!f;
-  document.querySelector("#open-written-quote").href="/quote.html?"+new URLSearchParams({trade:tradePick.value,package:packagePick.value});
+  const tId=(trades.find(t=>t[1]===tradePick.value)||[""])[0];const qs=new URLSearchParams();if(tId)qs.set("trade",tId);if(f)qs.set("package",f[0]);document.querySelector("#open-written-quote").href="/get-quote"+(qs.toString()?"?"+qs:"");
   fit.textContent=f?f[2]:"";
   scopeLine.textContent=f&&scope[tradePick.value]?"Trade scope: "+scope[tradePick.value]:"";
   list.replaceChildren(...(f?inclusions[f[0]]:[]).map(value=>{const li=document.createElement("li");li.textContent=value;return li;}));
@@ -37,7 +37,7 @@ function pricing(mode){
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>pricing(b.dataset.mode)));pricing("once");
 const heroTrade=document.querySelector("#hero-trade"),heroPackage=document.querySelector("#hero-package");
 if(heroTrade&&heroPackage){
-  for(const [,name] of trades)heroTrade.add(new Option(name,name));
+  for(const [id,name] of trades)heroTrade.add(new Option(name,id));
   for(const [name,fee] of everyFee)heroPackage.add(new Option(name+" · "+fee,name));
   const incBox=document.querySelector("#hero-inclusions"),incList=document.querySelector("#hero-inc-list"),incFit=document.querySelector("#hero-inc-fit");
   const showInc=()=>{const f=everyFee.find(f=>f[0]===heroPackage.value);if(!incBox)return;incBox.hidden=!f;incFit.textContent=f?f[2]:"";incList.replaceChildren(...(f?inclusions[f[0]]:[]).map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));};

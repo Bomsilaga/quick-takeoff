@@ -6,7 +6,6 @@ const config: NextConfig = {
     return {
       beforeFiles: [
         { source: "/", destination: "/studio/index.html" },
-        { source: "/quote.html", destination: "/studio/quote.html" },
         { source: "/:page(services|trades|service-areas|about|pricing|samples|faq|get-quote|concrete-cost-calculator)", destination: "/studio/:page.html" },
         { source: "/services/:slug([a-z-]+)", destination: "/studio/services/:slug.html" },
         { source: "/trades/:slug([a-z-]+)", destination: "/studio/trades/:slug.html" },
@@ -17,7 +16,7 @@ const config: NextConfig = {
   },
   async redirects() {
     // Send the old Vercel address to the real domain so search engines keep one copy.
-    return [{ source: "/:path*", has: [{ type: "host", value: "quick-takeoff.vercel.app" }], destination: "https://quicktakeoff.com.au/:path*", permanent: true }];
+    return [{ source: "/quote.html", destination: "/get-quote", permanent: false }, { source: "/studio/quote.html", destination: "/get-quote", permanent: false }, { source: "/:path*", has: [{ type: "host", value: "quick-takeoff.vercel.app" }], destination: "https://quicktakeoff.com.au/:path*", permanent: true }];
   },
   async headers() {
     return [{
